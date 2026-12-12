@@ -15,7 +15,7 @@ public class MessageHandler<DataType extends Serializable>{
     private final MessageType messageType;
     private final boolean extractData;
     
-    protected MessageHandler(
+    public MessageHandler(
         MessageType _messageType,
         boolean _extractData
     ){
