@@ -1,4 +1,4 @@
-package lab.daniel-and-filip.java-checkers;
+package lab.daniel_and_filip.java_checkers;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
