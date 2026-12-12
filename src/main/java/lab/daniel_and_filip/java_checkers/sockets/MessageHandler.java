@@ -3,7 +3,6 @@ package lab.daniel_and_filip.java_checkers.sockets;
 import java.io.Serializable;
 
 import lab.daniel_and_filip.java_checkers.communication.Message;
-import lab.daniel_and_filip.java_checkers.communication.MessageData;
 import lab.daniel_and_filip.java_checkers.communication.MessageType;
 
 import lab.daniel_and_filip.java_checkers.exceptions.IllegalMessageException;
@@ -13,7 +12,6 @@ import lab.daniel_and_filip.java_checkers.exceptions.IllegalMessageException;
  * @author daniel
  */
 public class MessageHandler<DataType extends Serializable>{
-    //private DataType data;
     private final MessageType messageType;
     private final boolean extractData;
     
@@ -41,6 +39,4 @@ public class MessageHandler<DataType extends Serializable>{
             return null;
         }
     }
-    
-    //protected abstract MessageType getMessageType();
 }
