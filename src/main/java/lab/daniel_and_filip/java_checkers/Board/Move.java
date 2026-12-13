@@ -1,0 +1,66 @@
+package lab.daniel_and_filip.java_checkers.Board;
+
+import java.io.Serializable;
+
+public class Move implements Serializable {
+
+    private int fromRow;
+    private int fromColumn;
+    private int toRow;
+    private int toColumn;
+
+    /**
+     *
+     * @param fRow
+     * @param fColumn
+     * @param tRow
+     * @param tCoulmn
+     */
+    public Move(final int fRow, final int fColumn,
+        final int tRow, final int tCoulmn) {
+            this.fromRow = fRow;
+            this.fromColumn = fColumn;
+            this.toRow = tRow;
+            this.toColumn = tCoulmn;
+        }
+
+    /**
+     *
+     * @param fromCords
+     * @param toCords
+     */
+    public Move(final String fromCords, final String toCords) {
+        char[] a;
+        a = fromCords.toCharArray();
+        fromColumn = a[0] - 'a';
+        fromRow = a[1] - '0';
+        a = toCords.toCharArray();
+        toColumn = a[0] - 'a';
+        toRow = (a[1] - '0') - 1;
+    }
+
+    /**
+     * @return this.fromRow
+     */
+    public int getFromRow() {
+        return fromRow;
+    }
+    /**
+     * @return this.fromColumn
+     */
+    public int getFromColumn() {
+        return fromColumn;
+    }
+    /**
+     * @return this.toRow
+     */
+    public int getToRow() {
+        return toRow;
+    }
+    /**
+     * @return this.toColumn
+     */
+    public int getToColumn() {
+        return toColumn;
+    }
+}

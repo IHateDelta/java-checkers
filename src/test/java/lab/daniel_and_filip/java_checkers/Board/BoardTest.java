@@ -10,7 +10,7 @@ public class BoardTest {
 
     /** */
     @Test
-    public void boardInitTest(){
+    public void boardInitTest() {
         Board board = new Board();
         assertNotNull(board.getSquare(0, 0));
         assertNull(board.getSquare(1, 0));

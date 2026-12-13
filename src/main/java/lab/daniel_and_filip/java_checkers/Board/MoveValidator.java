@@ -15,11 +15,11 @@ public class MoveValidator {
         final int fromRow, final int fromColumn,
         final int toRow, final int toColumn) {
         if (board.getSquare(fromRow, fromColumn) == null
-        || board.getSquare(toRow, toColumn) != null) {
-                return false; // ruszam sie czyms i idzie na wolne pole
+                || board.getSquare(toRow, toColumn) != null) {
+            return false; // ruszam sie czyms i idzie na wolne pole
         }
         if (Math.abs(fromRow - toRow) == 1
-        && Math.abs(fromColumn - toColumn) == 1) { // ruch o jedna kratke
+                && Math.abs(fromColumn - toColumn) == 1) { //ruch o jedna kratke
             if (board.getSquare(fromRow, fromColumn).wTeam() == 0) {
                 if (fromRow - toRow < 0) { // gracz z dolu idzie do gory
                     return true;
@@ -30,14 +30,30 @@ public class MoveValidator {
                 }
             }
         } else if (Math.abs(fromRow - toRow) == 2
-        && Math.abs(fromColumn - toColumn) == 2) { //ruch o 2 kratki
+            && Math.abs(fromColumn - toColumn) == 2) { //ruch o 2 kratki (bicie)
             if (board.getSquare((toRow + fromRow) / 2,
-                (toColumn - fromColumn) / 2).wTeam()
-                == board.getSquare(fromRow, fromColumn).wTeam()) {
+                    (toColumn - fromColumn) / 2).wTeam()
+                    == board.getSquare(fromRow, fromColumn).wTeam()) {
                 return false; // nie przeskakujemy nad wlasnymi pionkami
+            }
+            if (board.take((toRow - fromRow) / 2,
+                    (toColumn - fromColumn) / 2)) {
+                return true;
             }
         }
         return false;
+    }
+
+    /**
+     *
+     * @param board
+     * @param move
+     * @return is move legal
+     */
+    public Boolean validateMove(final Board board, final Move move) {
+        return validateMove(board,
+            move.getFromRow(), move.getFromColumn(),
+            move.getToRow(), move.getToColumn());
     }
 
 }

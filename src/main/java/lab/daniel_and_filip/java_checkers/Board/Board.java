@@ -56,12 +56,40 @@ public class Board {
      */
     public Boolean move(final int fromRow, final int fromColumn,
         final int toRow, final int toColumn) {
-        if (validator.validateMove(this, fromRow, fromColumn, toRow, toColumn)){
+        if (validator.validateMove(
+            this, fromRow, fromColumn, toRow, toColumn)) {
             board[toRow][toColumn] = board[fromRow][fromColumn];
             board[fromRow][fromColumn] = null;
             return true;
         }
         return false;
+    }
+
+    /**
+     *
+     * @param aMove
+     * @return was moving succesful
+     */
+    public Boolean move(final Move aMove) {
+        if (move(aMove.getFromRow(), aMove.getFromColumn(),
+                aMove.getToRow(), aMove.getToColumn())) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     *
+     * @param fromRow
+     * @param fromColumn
+     * @return was takin succesful
+     */
+    public Boolean take(final int fromRow, final int fromColumn) {
+        if (board[fromRow][fromColumn] == null) {
+            return false;
+        }
+        board[fromRow][fromColumn] = null;
+        return true;
     }
 
 }
