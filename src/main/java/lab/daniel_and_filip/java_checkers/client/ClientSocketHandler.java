@@ -17,5 +17,13 @@ public abstract class ClientSocketHandler<DataType extends Serializable> impleme
         clientData = _clientData;
         messageHandler = new MessageHandler<DataType>(getType());
     }
+
+    protected ClientSocketHandler(ClientData _clientData, MessageType _messageType){
+        clientData = _clientData;
+        messageHandler = new MessageHandler<DataType>(_messageType);
+    }
+
+    @Override
+    public abstract MessageType getType();
     
 }

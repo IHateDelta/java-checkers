@@ -20,7 +20,7 @@ public abstract class ClientBooleanHandler extends ClientSocketHandler<Boolean>{
         successState = _successState;
         failureState = _failureState;
     }
-    
+
     @Override
     public State handle(
         Message message,
