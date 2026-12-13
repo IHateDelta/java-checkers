@@ -1,5 +1,8 @@
 package lab.daniel_and_filip.java_checkers.lobby;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import lab.daniel_and_filip.java_checkers.exceptions.RoomException;
 
 /**
@@ -7,28 +10,47 @@ import lab.daniel_and_filip.java_checkers.exceptions.RoomException;
  * @author daniel
  */
 public class Room {
+    public record RoomHeader(int id, List<Player.PlayerHeader> playerHeaders, boolean started){}
     
+    private static int nextId = 0;
+    
+    private int id;
     private Player[] players;
     private boolean started;
     private MockGame game;
     
     public Room(Player host) throws RoomException{
-        if(host.isInGame()){
-            throw new RoomException();
+        synchronized(this){
+            if (host == null || host.isInGame()) {
+                throw new RoomException();
+            }
+            id = nextId;
+            nextId++;
+            game = new MockGame();
+            started = false;
+            players = new Player[2];
+            players[0] = host;
+            players[1] = null;
+            host.setInGame(true);
         }
-        game = new MockGame();
-        started = false;
-        players = new Player[2];
-        players[0] = host;
-        players[1] = null;
     }
     
-    public boolean getStarted(){
+    public RoomHeader getHeader(){
+        ArrayList<Player.PlayerHeader> playerHeaders = new ArrayList<>();
+        for(Player player: players){
+            if(player!=null){
+                playerHeaders.add(player.getHeader());
+            }
+        }
+        return new RoomHeader(id,playerHeaders,started);
+    }
+    
+    public synchronized boolean getStarted(){
         return started;
     }
-    
-    public void join(Player player)throws RoomException{
-        if(player.isInGame() || players[1] != null){
+
+    public synchronized void join(Player player)throws RoomException{
+        if(player == null || player.isInGame() || players[1] != null){
             throw new RoomException();
         }
         player.setInGame(true);
