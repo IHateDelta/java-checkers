@@ -13,12 +13,12 @@ public class Player {
     private final String name;
     private boolean inGame;
     
-    public Player(String _name, boolean _inGame){
+    public Player(String _name){
         synchronized(this){
             id = nextId;
             nextId++;
             name = _name;
-            inGame = inGame;
+            inGame = false;
         }
     }
     

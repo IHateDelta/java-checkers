@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import lab.daniel_and_filip.java_checkers.exceptions.RoomException;
+import org.javatuples.Pair;
 
 /**
  *
@@ -35,7 +36,7 @@ public class Room {
         }
     }
     
-    public RoomHeader getHeader(){
+     synchronized RoomHeader getHeader(){
         ArrayList<Player.PlayerHeader> playerHeaders = new ArrayList<>();
         for(Player player: players){
             if(player!=null){
@@ -76,14 +77,14 @@ public class Room {
         }
     }
     
-    public void start() throws RoomException{
-        if(started || players[1] == null){
+    public void start(Player player) throws RoomException{
+        if(started || players[1] == null || player != players[0]){
             throw new RoomException();
         }
         started = true;
     }
     
-    public boolean turn(Player player, MockMove move) throws Exception{
+    public GameResult turn(Player player, MockMove move) throws RoomException{
         int id;
         if(player == players[0]){
             id = 0;
@@ -92,7 +93,20 @@ public class Room {
         }else{
             throw new RoomException();
         }
-        return game.turn(id, move);
+        boolean finished = game.turn(id, move);
+        if(finished){
+            int winner = game.getWinner();
+            players[0].setInGame(false);
+            players[1].setInGame(false); 
+            return new GameResult(new ArrayList<Pair<Player.PlayerHeader,GameOutcome> >
+                (List.of(
+                    new Pair<>(players[winner].getHeader(), GameOutcome.WIN),
+                    new Pair<>(players[1 - winner].getHeader(),GameOutcome.LOSE)
+                ))
+            );
+        }else{
+            return null;
+        }
     }
     
     
