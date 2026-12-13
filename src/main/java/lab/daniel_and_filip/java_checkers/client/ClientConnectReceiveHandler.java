@@ -16,7 +16,7 @@ import lab.daniel_and_filip.java_checkers.communication.MessageType;
 public class ClientConnectReceiveHandler implements SocketHandler {
     MessageHandler<Boolean> messageHandler;
     public ClientConnectReceiveHandler(){
-        messageHandler = new MessageHandler(MessageType.R_CONNECT,true);
+        messageHandler = new MessageHandler(MessageType.V_CONNECT,true);
     }
     
     @Override

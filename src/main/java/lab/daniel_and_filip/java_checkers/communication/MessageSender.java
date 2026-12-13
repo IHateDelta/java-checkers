@@ -7,5 +7,4 @@ package lab.daniel_and_filip.java_checkers.communication;
 public enum MessageSender {
     SERVER,
     CLIENT;
-    
 }
