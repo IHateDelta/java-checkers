@@ -1,11 +1,13 @@
 package lab.daniel_and_filip.java_checkers.lobby;
 
+import java.io.Serializable;
+
 /**
  *
  * @author daniel
  */
 public class Player {
-    public record PlayerHeader(int id, String Name){}
+    public record PlayerHeader(int id, String Name) implements Serializable{}
     
     private static int nextId = 0;
     private final int id;

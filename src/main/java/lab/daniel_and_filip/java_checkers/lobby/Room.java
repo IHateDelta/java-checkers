@@ -2,6 +2,7 @@ package lab.daniel_and_filip.java_checkers.lobby;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.io.Serializable;
 
 import lab.daniel_and_filip.java_checkers.exceptions.RoomException;
 import org.javatuples.Pair;
@@ -11,7 +12,7 @@ import org.javatuples.Pair;
  * @author daniel
  */
 public class Room {
-    public record RoomHeader(int id, List<Player.PlayerHeader> playerHeaders, boolean started){}
+    public record RoomHeader(int id, List<Player.PlayerHeader> playerHeaders, boolean started) implements Serializable{}
     
     private static int nextId = 0;
     
@@ -48,6 +49,10 @@ public class Room {
     
     public synchronized boolean getStarted(){
         return started;
+    }
+    
+    public synchronized boolean canJoin(){
+        return !(started || players[1] != null);
     }
 
     public synchronized void join(Player player)throws RoomException{

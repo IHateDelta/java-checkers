@@ -4,6 +4,7 @@ import java.io.Serializable;
 
 import lab.daniel_and_filip.java_checkers.communication.Message;
 import lab.daniel_and_filip.java_checkers.communication.MessageType;
+import lab.daniel_and_filip.java_checkers.communication.MessageRequest;
 
 import lab.daniel_and_filip.java_checkers.exceptions.IllegalMessageException;
 
@@ -13,14 +14,11 @@ import lab.daniel_and_filip.java_checkers.exceptions.IllegalMessageException;
  */
 public class MessageHandler<DataType extends Serializable>{
     private final MessageType messageType;
-    private final boolean extractData;
     
     public MessageHandler(
-        MessageType _messageType,
-        boolean _extractData
+        MessageType _messageType
     ){
         messageType = _messageType;
-        extractData = _extractData;
     }
     
     public DataType handle(
@@ -29,7 +27,7 @@ public class MessageHandler<DataType extends Serializable>{
         if(message.getType() != messageType){
             throw new IllegalMessageException();
         }
-        if(extractData){
+        if(messageType.getRequest() != MessageRequest.SEND_BLANK){
             try{
                 return (DataType)message.getData().getRawData();
             }catch(Exception e){

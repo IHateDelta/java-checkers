@@ -2,6 +2,7 @@ package lab.daniel_and_filip.java_checkers.lobby;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.io.Serializable;
 
 import lab.daniel_and_filip.java_checkers.exceptions.LobbyException;
 
@@ -10,7 +11,7 @@ import lab.daniel_and_filip.java_checkers.exceptions.LobbyException;
  * @author daniel
  */
 public class Lobby {
-    public record LobbyHeader(List<Player.PlayerHeader> playerHeaders, List<Room.RoomHeader> roomHeaders){}
+    public record LobbyHeader(List<Player.PlayerHeader> playerHeaders, List<Room.RoomHeader> roomHeaders) implements Serializable{}
     
     private List<Player> players;
     private List<Room> rooms;
@@ -33,6 +34,17 @@ public class Lobby {
         }
         
         return new LobbyHeader(playerHeaders, roomHeaders);
+    }
+    
+    public List<Room.RoomHeader> avaibleRooms(){
+        ArrayList<Room.RoomHeader> roomHeaders = new ArrayList<>();
+        
+        for(Room room : rooms){
+            if(room.canJoin()){
+                roomHeaders.add(room.getHeader());
+            }
+        }
+        return roomHeaders;
     }
     
     private Player getPlayerById(int id) throws LobbyException{
