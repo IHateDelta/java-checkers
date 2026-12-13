@@ -31,10 +31,13 @@ public class Move implements Serializable {
      */
     public Move(final String fromCords, final String toCords) {
         char[] a;
-        a = fromCords.toCharArray();
+        String t;
+        t = fromCords.toLowerCase();
+        a = t.toCharArray();
         fromColumn = a[0] - 'a';
-        fromRow = a[1] - '0';
-        a = toCords.toCharArray();
+        fromRow = a[1] - '0' - 1;
+        t = toCords.toLowerCase();
+        a = t.toCharArray();
         toColumn = a[0] - 'a';
         toRow = (a[1] - '0') - 1;
     }

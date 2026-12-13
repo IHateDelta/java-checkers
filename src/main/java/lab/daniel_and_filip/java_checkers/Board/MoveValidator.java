@@ -14,9 +14,13 @@ public class MoveValidator {
     public Boolean validateMove(final Board board,
         final int fromRow, final int fromColumn,
         final int toRow, final int toColumn) {
+        if (fromRow < 0 || fromRow > 8) { return false; }
+        if (fromColumn < 0 || fromColumn > 8) { return false; }
+        if (toRow < 0 || toRow > 8) { return false; }
+        if (toColumn < 0 || toColumn > 8) { return false; }
         if (board.getSquare(fromRow, fromColumn) == null
                 || board.getSquare(toRow, toColumn) != null) {
-            return false; // ruszam sie czyms i idzie na wolne pole
+            return false; // rusza sie czyms i idzie na wolne pole
         }
         if (Math.abs(fromRow - toRow) == 1
                 && Math.abs(fromColumn - toColumn) == 1) { //ruch o jedna kratke
@@ -32,12 +36,12 @@ public class MoveValidator {
         } else if (Math.abs(fromRow - toRow) == 2
             && Math.abs(fromColumn - toColumn) == 2) { //ruch o 2 kratki (bicie)
             if (board.getSquare((toRow + fromRow) / 2,
-                    (toColumn - fromColumn) / 2).wTeam()
+                    (toColumn + fromColumn) / 2).wTeam()
                     == board.getSquare(fromRow, fromColumn).wTeam()) {
                 return false; // nie przeskakujemy nad wlasnymi pionkami
             }
-            if (board.take((toRow - fromRow) / 2,
-                    (toColumn - fromColumn) / 2)) {
+            if (board.take((toRow + fromRow) / 2,
+                    (toColumn + fromColumn) / 2)) {
                 return true;
             }
         }

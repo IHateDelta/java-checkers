@@ -46,6 +46,13 @@ public class Board {
         return board[row][column];
     }
 
+    protected void addPiece(final int row, final int column, int team) {
+        board[row][column] = new Piece(team);
+    }
+    protected void removePiece(final int row, final int column) {
+        board[row][column] = null;
+    }
+
     /**
      *
      * @param fromRow
@@ -57,7 +64,7 @@ public class Board {
     public Boolean move(final int fromRow, final int fromColumn,
         final int toRow, final int toColumn) {
         if (validator.validateMove(
-            this, fromRow, fromColumn, toRow, toColumn)) {
+                this, fromRow, fromColumn, toRow, toColumn)) {
             board[toRow][toColumn] = board[fromRow][fromColumn];
             board[fromRow][fromColumn] = null;
             return true;
