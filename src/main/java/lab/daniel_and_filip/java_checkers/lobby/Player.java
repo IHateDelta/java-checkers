@@ -1,6 +1,7 @@
 package lab.daniel_and_filip.java_checkers.lobby;
 
 import java.io.Serializable;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  *
@@ -9,19 +10,15 @@ import java.io.Serializable;
 public class Player {
     public record PlayerHeader(int id, String Name) implements Serializable{}
     
-    private static int nextId = 0;
-    private final int id;
+    private static final AtomicInteger NEXT_ID = new AtomicInteger();
+    private final int id = NEXT_ID.getAndIncrement();
     
     private final String name;
     private boolean inGame;
     
     public Player(String _name){
-        synchronized(this){
-            id = nextId;
-            nextId++;
-            name = _name;
-            inGame = false;
-        }
+        name = _name;
+        inGame = false;
     }
     
     public synchronized PlayerHeader getHeader(){

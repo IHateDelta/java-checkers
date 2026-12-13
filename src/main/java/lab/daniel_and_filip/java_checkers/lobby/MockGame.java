@@ -1,7 +1,7 @@
 package lab.daniel_and_filip.java_checkers.lobby;
 
 import java.io.Serializable;
-import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 import lab.daniel_and_filip.java_checkers.exceptions.GameException;
 
@@ -17,19 +17,24 @@ public class MockGame implements Serializable {
         curr_id = 0;
         winner = -1;
     }
+
+    private MockGame(int currentPlayerId, int winner){
+        curr_id = currentPlayerId;
+        this.winner = winner;
+    }
     
-    public int getCurrentPlayerId() {
+    public synchronized int getCurrentPlayerId() {
         return curr_id;
     }
     
-    public int getWinner(){
+    public synchronized int getWinner(){
         return winner;
     }
     
-    public boolean turn(int id, MockMove move) throws GameException{
-        if(id==curr_id || winner != -1){
+    public synchronized boolean turn(int id, MockMove move) throws GameException{
+        if(id == curr_id && winner == -1){
             curr_id = 1 - curr_id;
-            if ((new Random()).nextDouble() < 0.1)
+            if (ThreadLocalRandom.current().nextDouble() < 0.1)
                 return false;
             else{
                 winner = 1 - curr_id;
@@ -38,6 +43,10 @@ public class MockGame implements Serializable {
         }else{
             throw new GameException();
         }
+    }
+
+    public synchronized MockGame copy(){
+        return new MockGame(curr_id, winner);
     }
     
 }

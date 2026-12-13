@@ -3,6 +3,7 @@ package lab.daniel_and_filip.java_checkers.lobby;
 import java.util.ArrayList;
 import java.util.List;
 import java.io.Serializable;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import lab.daniel_and_filip.java_checkers.exceptions.RoomException;
 import org.javatuples.Pair;
@@ -14,27 +15,22 @@ import org.javatuples.Pair;
 public class Room {
     public record RoomHeader(int id, List<Player.PlayerHeader> playerHeaders, boolean started) implements Serializable{}
     
-    private static int nextId = 0;
+    private static final AtomicInteger NEXT_ID = new AtomicInteger();
     
-    private int id;
-    private Player[] players;
+    private final int id = NEXT_ID.getAndIncrement();
+    private final Player[] players;
     private boolean started;
     private MockGame game;
     
     public Room(Player host) throws RoomException{
-        synchronized(this){
-            if (host == null || host.isInGame()) {
-                throw new RoomException();
-            }
-            id = nextId;
-            nextId++;
-            game = new MockGame();
-            started = false;
-            players = new Player[2];
-            players[0] = host;
-            players[1] = null;
-            host.setInGame(true);
+        if (host == null || host.isInGame()) {
+            throw new RoomException();
         }
+        game = new MockGame();
+        started = false;
+        players = new Player[2];
+        players[0] = host;
+        host.setInGame(true);
     }
     
      synchronized RoomHeader getHeader(){
@@ -55,6 +51,25 @@ public class Room {
         return !(started || players[1] != null);
     }
 
+    public synchronized List<Player.PlayerHeader> getPlayers(){
+        ArrayList<Player.PlayerHeader> playerHeaders = new ArrayList<>();
+        for(Player player : players){
+            if(player != null){
+                playerHeaders.add(player.getHeader());
+            }
+        }
+        return playerHeaders;
+    }
+
+    public synchronized boolean hasPlayer(int playerId){
+        for(Player player : players){
+            if(player != null && player.getHeader().id() == playerId){
+                return true;
+            }
+        }
+        return false;
+    }
+
     public synchronized void join(Player player)throws RoomException{
         if(player == null || player.isInGame() || players[1] != null){
             throw new RoomException();
@@ -63,33 +78,33 @@ public class Room {
         players[1]=player;
     }
     
-    public boolean leave(Player player)throws RoomException{
+    public synchronized boolean leave(Player player)throws RoomException{
         if(player == players[0]){
+            player.setInGame(false);
             if(players[1] != null){
-                player.setInGame(false);
-                players[0] = null;
-                return true;
-            }else{
-                players[0]=players[1];
-                players[1]=null;
+                players[0] = players[1];
+                players[1] = null;
                 return false;
             }
+            players[0] = null;
+            return true;
         }else if(player == players[1]){
-            players[1]=null;
-            return false;
+            player.setInGame(false);
+            players[1] = null;
+            return players[0] == null;
         }else{
             throw new RoomException();
         }
     }
     
-    public void start(Player player) throws RoomException{
+    public synchronized void start(Player player) throws RoomException{
         if(started || players[1] == null || player != players[0]){
             throw new RoomException();
         }
         started = true;
     }
     
-    public GameResult turn(Player player, MockMove move) throws RoomException{
+    public synchronized GameResult turn(Player player, MockMove move) throws RoomException{
         int id;
         if(player == players[0]){
             id = 0;
@@ -112,6 +127,24 @@ public class Room {
         }else{
             return null;
         }
+    }
+
+    public synchronized MockGame getGame(){
+        return game.copy();
+    }
+
+    public synchronized boolean isStarted(){
+        return started;
+    }
+
+    public synchronized void close(){
+        for(Player player : players){
+            if(player != null){
+                player.setInGame(false);
+            }
+        }
+        players[0] = null;
+        players[1] = null;
     }
     
     

@@ -67,4 +67,20 @@ public class ClientData {
         this.gameResult = gameResult;
         frontend.onGameFinished(gameResult);
     }
+
+    public void nameSet(Boolean accepted){
+        frontend.onNameSet(accepted);
+    }
+
+    public void gameLeft(Boolean accepted){
+        frontend.onGameLeft(accepted);
+    }
+
+    public void startGame(Boolean accepted){
+        frontend.onStartGame(accepted);
+    }
+
+    public void moveSent(Boolean accepted){
+        frontend.onMoveSent(accepted);
+    }
 }

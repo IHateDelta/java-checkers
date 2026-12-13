@@ -30,4 +30,12 @@ public interface ClientFrontendInterface {
     default void onGameUpdated(MockGame game){}
 
     default void onGameFinished(GameResult gameResult){}
+
+    default void onNameSet(boolean accepted){}
+
+    default void onGameLeft(boolean accepted){}
+
+    default void onStartGame(boolean accepted){}
+
+    default void onMoveSent(boolean accepted){}
 }
