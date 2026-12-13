@@ -22,6 +22,7 @@ public class ClientSocketStatesLoop {
                 out.writeObject(new Message(MessageType.SET_NAME, new MessageData<>(frontend.getName())));
                 out.flush();
                 out.reset();
+                frontend.onClientReady(new ClientSocketActions(out));
 
                 State currentState = new ClientWaitingState(clientData);
                 while (currentState != null && !socket.isClosed()) {

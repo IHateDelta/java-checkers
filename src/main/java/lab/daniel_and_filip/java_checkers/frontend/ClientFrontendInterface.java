@@ -13,6 +13,8 @@ public interface ClientFrontendInterface {
 
     MockMove getMove();
 
+    default void onClientReady(ClientActions actions){}
+
     default void onConnected(int playerId){}
 
     default void onLobbyUpdated(ArrayList<Room.RoomHeader> rooms){}
