@@ -1,7 +1,8 @@
-package lab.daniel_and_filip.java_checkers.Board;
+package lab.daniel_and_filip.java_checkers.Game;
 
 import java.io.Serializable;
 
+import lab.daniel_and_filip.java_checkers.Board.Board;
 import lab.daniel_and_filip.java_checkers.exceptions.GameOverException;
 
 public class Game implements Serializable {

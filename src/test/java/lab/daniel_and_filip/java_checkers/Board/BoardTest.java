@@ -8,6 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import lab.daniel_and_filip.java_checkers.Board.*;
+import lab.daniel_and_filip.java_checkers.Game.*;
+
 public class BoardTest {
 
     /** */

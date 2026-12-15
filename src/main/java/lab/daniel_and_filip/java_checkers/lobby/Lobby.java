@@ -6,9 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.io.Serializable;
 
+import lab.daniel_and_filip.java_checkers.Game.Game;
+import lab.daniel_and_filip.java_checkers.Game.Move;
 import lab.daniel_and_filip.java_checkers.exceptions.LobbyException;
-import lab.daniel_and_filip.java_checkers.Board.Move;
-import lab.daniel_and_filip.java_checkers.Board.Game;
 
 /**
  *

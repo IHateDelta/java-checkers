@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import lab.daniel_and_filip.java_checkers.Game.Game;
+import lab.daniel_and_filip.java_checkers.Game.Move;
 import lab.daniel_and_filip.java_checkers.communication.MessageType;
 import lab.daniel_and_filip.java_checkers.exceptions.LobbyException;
 import lab.daniel_and_filip.java_checkers.lobby.GameResult;
@@ -15,8 +17,6 @@ import lab.daniel_and_filip.java_checkers.mockgame.MockGame;
 import lab.daniel_and_filip.java_checkers.mockgame.MockMove;
 import lab.daniel_and_filip.java_checkers.lobby.Player;
 import lab.daniel_and_filip.java_checkers.lobby.Room;
-import lab.daniel_and_filip.java_checkers.Board.Game;
-import lab.daniel_and_filip.java_checkers.Board.Move;
 
 public class ServerData {
     public record MoveResult(boolean accepted, boolean finished){}

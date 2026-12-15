@@ -1,5 +1,7 @@
 package lab.daniel_and_filip.java_checkers.Board;
 
+import lab.daniel_and_filip.java_checkers.Game.Move;
+
 public class MoveValidator {
 
     /**.

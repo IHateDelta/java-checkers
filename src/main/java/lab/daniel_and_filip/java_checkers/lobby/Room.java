@@ -7,10 +7,11 @@ import java.util.List;
 import java.io.Serializable;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import lab.daniel_and_filip.java_checkers.Game.Game;
+import lab.daniel_and_filip.java_checkers.Game.Move;
 import lab.daniel_and_filip.java_checkers.exceptions.GameOverException;
 import lab.daniel_and_filip.java_checkers.exceptions.RoomException;
-import lab.daniel_and_filip.java_checkers.Board.Game;
-import lab.daniel_and_filip.java_checkers.Board.Move;
+
 import org.javatuples.Pair;
 
 /**
