@@ -5,6 +5,7 @@ public class MoveValidator {
     /**.
      * validates the move from to given coordinates on a given board
      * @param board
+     * @param playerId
      * @param fromRow
      * @param fromColumn
      * @param toRow
@@ -12,6 +13,7 @@ public class MoveValidator {
      * @return is move legal or not
      */
     public Boolean validateMove(final Board board,
+        final int playerId,
         final int fromRow, final int fromColumn,
         final int toRow, final int toColumn) {
         if (fromRow < 0 || fromRow > 8) { return false; }
@@ -21,6 +23,9 @@ public class MoveValidator {
         if (board.getSquare(fromRow, fromColumn) == null
                 || board.getSquare(toRow, toColumn) != null) {
             return false; // rusza sie czyms i idzie na wolne pole
+        }
+        if (board.getSquare(fromRow, fromColumn).wTeam() != playerId) {
+            return  false; // check ownership
         }
         if (Math.abs(fromRow - toRow) == 1
                 && Math.abs(fromColumn - toColumn) == 1) { //ruch o jedna kratke
@@ -48,14 +53,15 @@ public class MoveValidator {
         return false;
     }
 
-    /**
-     *
+    /**alias for validateMove(Board, int, int, int, int).
      * @param board
+     * @param playerId
      * @param move
      * @return is move legal
      */
-    public Boolean validateMove(final Board board, final Move move) {
-        return validateMove(board,
+    public Boolean validateMove(final Board board,
+        final int playerId, final Move move) {
+        return validateMove(board, playerId,
             move.getFromRow(), move.getFromColumn(),
             move.getToRow(), move.getToColumn());
     }

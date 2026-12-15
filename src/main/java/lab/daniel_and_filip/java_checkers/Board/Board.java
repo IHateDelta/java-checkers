@@ -1,7 +1,8 @@
 package lab.daniel_and_filip.java_checkers.Board;
 
+import java.io.Serializable;
 
-public class Board {
+public class Board implements Serializable {
 
 // 7| | | | | | | | |
 // 6| | | | | | | | |
@@ -20,12 +21,27 @@ public class Board {
     private Piece[][] board = new Piece[boardSize][boardSize];
     /** move validator.*/
     private MoveValidator validator = new MoveValidator();
+    /** players' ids */
+    private int[] players = new int[2];
+    private int[] piecesCounter = new int[2];
+
     // Piece[] pieces = new Piece[24];
     /**  */
     public Board() {
-        int team = 0;
+        boardInit(0, 1);
+        players[0] = 0;
+        players[1] = 1;
+    }
+    public Board(int player1, int player2) {
+        boardInit(player1, player2);
+        players[0] = player1;
+        players[1] = player2;
+    }
+
+    private void boardInit(int player1, int player2) {
+        int team = player1;
         for (int i = 0; i < boardSize; i++) {
-            if (i > 3) { team = 1; }
+            if (i > 3) { team = player2; }
             if (i > 2 && i < 5) { continue; }
             for (int j = 0; j < 8; j += 2) {
                 if (j == 0 && i % 2 == 1) {
@@ -33,10 +49,14 @@ public class Board {
                 }
                 Piece piece = new Piece(team);
                 board[i][j] = piece;
+                if (team == player1){
+                    piecesCounter[0]++;
+                } else {
+                    piecesCounter[1]++;
+                }
             }
         }
     }
-
     /**
      * @param row
      * @param column
@@ -46,12 +66,6 @@ public class Board {
         return board[row][column];
     }
 
-    protected void addPiece(final int row, final int column, int team) {
-        board[row][column] = new Piece(team);
-    }
-    protected void removePiece(final int row, final int column) {
-        board[row][column] = null;
-    }
 
     /**
      *
@@ -61,10 +75,11 @@ public class Board {
      * @param toColumn
      * @return was moving succesful
      */
-    public Boolean move(final int fromRow, final int fromColumn,
-        final int toRow, final int toColumn) {
+    public Boolean move(final int playerId,
+            final int fromRow, final int fromColumn,
+            final int toRow, final int toColumn) {
         if (validator.validateMove(
-                this, fromRow, fromColumn, toRow, toColumn)) {
+                this, playerId, fromRow, fromColumn, toRow, toColumn)) {
             board[toRow][toColumn] = board[fromRow][fromColumn];
             board[fromRow][fromColumn] = null;
             return true;
@@ -77,8 +92,8 @@ public class Board {
      * @param aMove
      * @return was moving succesful
      */
-    public Boolean move(final Move aMove) {
-        if (move(aMove.getFromRow(), aMove.getFromColumn(),
+    public Boolean move(final int playerId, final Move aMove) {
+        if (move(playerId, aMove.getFromRow(), aMove.getFromColumn(),
                 aMove.getToRow(), aMove.getToColumn())) {
             return true;
         }
@@ -95,8 +110,23 @@ public class Board {
         if (board[fromRow][fromColumn] == null) {
             return false;
         }
+        if (board[fromRow][fromColumn].wTeam() == players[0]) {
+            piecesCounter[0]--;
+        } else {
+            piecesCounter[1]--;
+        }
         board[fromRow][fromColumn] = null;
         return true;
+    }
+
+    /**checks if either side ran out of pieces
+     * @return is game over
+     */
+    public Boolean piecesCheck() {
+        if (piecesCounter[0] == 0 || piecesCounter[1] == 0) {
+            return true;
+        }
+        return false;
     }
 
 }
