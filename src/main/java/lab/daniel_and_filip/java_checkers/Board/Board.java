@@ -25,7 +25,6 @@ public class Board implements Serializable {
     private int[] players = new int[2];
     private int[] piecesCounter = new int[2];
 
-    // Piece[] pieces = new Piece[24];
     /**  */
     public Board() {
         boardInit(0, 1);

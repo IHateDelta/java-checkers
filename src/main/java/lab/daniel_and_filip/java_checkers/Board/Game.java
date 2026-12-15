@@ -2,6 +2,8 @@ package lab.daniel_and_filip.java_checkers.Board;
 
 import java.io.Serializable;
 
+import lab.daniel_and_filip.java_checkers.exceptions.GameOverException;
+
 public class Game implements Serializable {
 
     private Board board;
@@ -12,6 +14,8 @@ public class Game implements Serializable {
 
     Game() {
         board = new Board();
+        players[0] = 0;
+        players[1] = 1;
     }
     Game(final int playerId1, final int playerId2) {
         board = new Board(playerId1, playerId2);
@@ -39,7 +43,10 @@ public class Game implements Serializable {
      */
     public synchronized Boolean makeAMove(final int playerId, final Move move)
             throws GameOverException {
-        if (board.move(playerId, move) && winner != -1) {
+        if (winner != -1) {
+            throw new GameOverException();
+        }
+        if (board.move(playerId, move)) {
             if (board.gameOver()) {
                 winner = 1 - turn;
                 throw new GameOverException();

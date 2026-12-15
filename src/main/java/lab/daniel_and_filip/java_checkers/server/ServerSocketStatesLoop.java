@@ -22,7 +22,8 @@ public class ServerSocketStatesLoop {
     private void serve(Socket socket, ServerData serverData){
         ServerClientData client = null;
         try(socket;
-            ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream())){
+            ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream()))
+            {
             out.flush();
             try(ObjectInputStream in = new ObjectInputStream(socket.getInputStream())){
                 client = new ServerClientData(socket, out);
