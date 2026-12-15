@@ -3,7 +3,7 @@ package lab.daniel_and_filip.java_checkers.server;
 import java.io.Serializable;
 
 import lab.daniel_and_filip.java_checkers.communication.MessageType;
-import lab.daniel_and_filip.java_checkers.lobby.MockMove;
+import lab.daniel_and_filip.java_checkers.mockgame.MockMove;
 import lab.daniel_and_filip.java_checkers.state.State;
 
 public class ServerGameState extends State {

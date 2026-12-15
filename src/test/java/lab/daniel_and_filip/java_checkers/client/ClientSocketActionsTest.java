@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import lab.daniel_and_filip.java_checkers.communication.Message;
 import lab.daniel_and_filip.java_checkers.communication.MessageType;
-import lab.daniel_and_filip.java_checkers.lobby.MockMove;
+import lab.daniel_and_filip.java_checkers.mockgame.MockMove;
 
 class ClientSocketActionsTest {
     @Test

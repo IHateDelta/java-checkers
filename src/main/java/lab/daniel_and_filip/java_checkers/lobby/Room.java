@@ -1,5 +1,7 @@
 package lab.daniel_and_filip.java_checkers.lobby;
 
+import lab.daniel_and_filip.java_checkers.mockgame.MockGame;
+import lab.daniel_and_filip.java_checkers.mockgame.MockMove;
 import java.util.ArrayList;
 import java.util.List;
 import java.io.Serializable;

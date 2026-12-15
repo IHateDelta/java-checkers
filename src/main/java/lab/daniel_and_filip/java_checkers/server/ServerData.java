@@ -11,8 +11,8 @@ import lab.daniel_and_filip.java_checkers.communication.MessageType;
 import lab.daniel_and_filip.java_checkers.exceptions.LobbyException;
 import lab.daniel_and_filip.java_checkers.lobby.GameResult;
 import lab.daniel_and_filip.java_checkers.lobby.Lobby;
-import lab.daniel_and_filip.java_checkers.lobby.MockGame;
-import lab.daniel_and_filip.java_checkers.lobby.MockMove;
+import lab.daniel_and_filip.java_checkers.mockgame.MockGame;
+import lab.daniel_and_filip.java_checkers.mockgame.MockMove;
 import lab.daniel_and_filip.java_checkers.lobby.Player;
 import lab.daniel_and_filip.java_checkers.lobby.Room;
 

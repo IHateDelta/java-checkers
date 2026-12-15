@@ -1,6 +1,6 @@
 package lab.daniel_and_filip.java_checkers.frontend;
 
-import lab.daniel_and_filip.java_checkers.lobby.MockMove;
+import lab.daniel_and_filip.java_checkers.mockgame.MockMove;
 
 public interface ClientActions {
     void createGame();

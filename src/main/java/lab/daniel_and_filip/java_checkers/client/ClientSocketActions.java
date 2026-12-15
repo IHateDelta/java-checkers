@@ -9,7 +9,7 @@ import lab.daniel_and_filip.java_checkers.communication.Message;
 import lab.daniel_and_filip.java_checkers.communication.MessageData;
 import lab.daniel_and_filip.java_checkers.communication.MessageType;
 import lab.daniel_and_filip.java_checkers.frontend.ClientActions;
-import lab.daniel_and_filip.java_checkers.lobby.MockMove;
+import lab.daniel_and_filip.java_checkers.mockgame.MockMove;
 
 public class ClientSocketActions implements ClientActions {
     private final ObjectOutputStream out;

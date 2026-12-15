@@ -14,8 +14,8 @@ import lab.daniel_and_filip.java_checkers.communication.MessageRequest;
 import lab.daniel_and_filip.java_checkers.communication.MessageSender;
 import lab.daniel_and_filip.java_checkers.communication.MessageType;
 import lab.daniel_and_filip.java_checkers.frontend.ClientFrontendInterface;
-import lab.daniel_and_filip.java_checkers.lobby.MockGame;
-import lab.daniel_and_filip.java_checkers.lobby.MockMove;
+import lab.daniel_and_filip.java_checkers.mockgame.MockGame;
+import lab.daniel_and_filip.java_checkers.mockgame.MockMove;
 import lab.daniel_and_filip.java_checkers.lobby.Room;
 
 class ClientWaitingStateTest {

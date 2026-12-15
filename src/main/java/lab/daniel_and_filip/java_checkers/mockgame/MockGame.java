@@ -1,4 +1,4 @@
-package lab.daniel_and_filip.java_checkers.lobby;
+package lab.daniel_and_filip.java_checkers.mockgame;
 
 import java.io.Serializable;
 import java.util.concurrent.ThreadLocalRandom;
