@@ -1,6 +1,7 @@
 package lab.daniel_and_filip.java_checkers.game;
 
 import java.io.Serializable;
+import java.util.Arrays;
 
 public class Board implements Serializable {
 
@@ -38,18 +39,18 @@ public class Board implements Serializable {
         players[1] = player2;
     }
 
-    // private constructor for copying
-    private Board(final int boardSize, final Piece[][] board, final MoveValidator validator, final int[] players, final int[] piecesCounter) {
-        this.boardSize = boardSize;
-        this.board = board;
-        this.validator = validator;
-        this.players = players;
-        this.piecesCounter = piecesCounter;
-    }
-
     //copy constructor
     public Board(Board other) {
-        this(other.boardSize, other.board, other.validator, other.players, other.piecesCounter);
+        synchronized(other){
+            this.boardSize = other.boardSize;
+            this.board = new Piece[boardSize][];
+            for(int row = 0; row < boardSize; row++){
+                this.board[row] = Arrays.copyOf(other.board[row], other.board[row].length);
+            }
+            this.validator = other.validator;
+            this.players = Arrays.copyOf(other.players, other.players.length);
+            this.piecesCounter = Arrays.copyOf(other.piecesCounter, other.piecesCounter.length);
+        }
     }
 
     private void boardInit(int player1, int player2) {
@@ -76,7 +77,7 @@ public class Board implements Serializable {
      * @param column
      * @return piece sitting on a square with given row and column coordinates
      */
-    public Piece getSquare(final int row, final int column) {
+    public synchronized Piece getSquare(final int row, final int column) {
         return board[row][column];
     }
 
@@ -89,7 +90,7 @@ public class Board implements Serializable {
      * @param toColumn
      * @return was moving succesful
      */
-    public Boolean move(final int playerId,
+    public synchronized Boolean move(final int playerId,
             final int fromRow, final int fromColumn,
             final int toRow, final int toColumn) {
         if (validator.validateMove(
@@ -120,7 +121,7 @@ public class Board implements Serializable {
      * @param fromColumn
      * @return was takin succesful
      */
-    public Boolean take(final int fromRow, final int fromColumn) {
+    public synchronized Boolean take(final int fromRow, final int fromColumn) {
         if (board[fromRow][fromColumn] == null) {
             return false;
         }
@@ -136,7 +137,7 @@ public class Board implements Serializable {
     /**checks if either side ran out of pieces
      * @return is game over
      */
-    public Boolean gameOver() {
+    public synchronized Boolean gameOver() {
         if (piecesCounter[0] == 0 || piecesCounter[1] == 0) {
             return true;
         }

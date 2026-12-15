@@ -8,6 +8,10 @@ import  lab.daniel_and_filip.java_checkers.game.Move;
 import lab.daniel_and_filip.java_checkers.lobby.Player;
 import lab.daniel_and_filip.java_checkers.lobby.Room;
 
+/**
+ * Frontend callbacks run synchronously on the thread executing the client socket loop.
+ * UI implementations should dispatch callback work to their UI thread.
+ */
 public interface ClientFrontendInterface {
     String getName();
 

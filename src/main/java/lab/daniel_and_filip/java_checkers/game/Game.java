@@ -1,6 +1,7 @@
 package lab.daniel_and_filip.java_checkers.game;
 
 import java.io.Serializable;
+import java.util.Arrays;
 
 import lab.daniel_and_filip.java_checkers.exceptions.GameException;
 
@@ -22,17 +23,14 @@ public class Game implements Serializable {
         players[1] = playerId2;
     }
 
-    //private constructor for cloning
-    private Game(final Board board, final int[] players, final int turn, final int turnCounter, final int winner){
-        this.board = new Board(board);
-        this.players = players;
-        this.turn = turn;
-        this.turnCounter = turnCounter;
-        this.winner = winner;
-    }
-
     public Game(Game other) {
-        this(other.board,other.players,other.turn,other.turnCounter,other.winner);
+        synchronized(other){
+            this.board = new Board(other.board);
+            this.players = Arrays.copyOf(other.players, other.players.length);
+            this.turn = other.turn;
+            this.turnCounter = other.turnCounter;
+            this.winner = other.winner;
+        }
     }
 
     private void nextTurn() {
@@ -55,9 +53,9 @@ public class Game implements Serializable {
      */
     public synchronized Boolean makeAMove(final int playerId, final Move move)
             throws GameException {
-        if (board.move(playerId, move) && winner != -1) {
+        if (winner == -1 && playerId == players[turn] && board.move(playerId, move)) {
             if (board.gameOver()) {
-                winner = 1 - turn;
+                winner = turn;
                 return true;
             }else{
                 nextTurn();

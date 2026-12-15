@@ -25,7 +25,7 @@ public class ServerClientData {
         this.out = out;
     }
 
-    public State handle(Message message){
+    State handle(Message message){
         while(true){
             State currentState = state.get();
             if(currentState == null){
@@ -88,11 +88,11 @@ public class ServerClientData {
         this.roomId = roomId;
     }
 
-    public void setState(State state){
+    void setState(State state){
         this.state.set(state);
     }
 
-    public State getState(){
+    State getState(){
         return state.get();
     }
 }

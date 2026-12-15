@@ -23,23 +23,23 @@ class ServerStateTest {
         ServerClientData guest = createClient(serverData);
 
         assertSame(serverData.getLobby(), serverData.getLobby());
-        host.handle(message(MessageType.SET_NAME, "host"));
-        guest.handle(message(MessageType.SET_NAME, "guest"));
+        serverData.handleMessage(host, message(MessageType.SET_NAME, "host"));
+        serverData.handleMessage(guest, message(MessageType.SET_NAME, "guest"));
         assertEquals(2, serverData.getLobby().getHeader().playerHeaders().size());
 
-        host.handle(message(MessageType.CREATE_GAME, true));
+        serverData.handleMessage(host, message(MessageType.CREATE_GAME, true));
         int roomId = host.getRoomId();
         assertInstanceOf(ServerWaitingInGameState.class, host.getState());
 
-        guest.handle(message(MessageType.JOIN_GAME, roomId));
+        serverData.handleMessage(guest, message(MessageType.JOIN_GAME, roomId));
         assertEquals(2, serverData.getLobby().getRoomPlayers(roomId).size());
         assertInstanceOf(ServerWaitingInGameState.class, guest.getState());
 
-        host.handle(message(MessageType.START_GAME, true));
+        serverData.handleMessage(host, message(MessageType.START_GAME, true));
         assertInstanceOf(ServerGameState.class, host.getState());
         assertInstanceOf(ServerGameState.class, guest.getState());
 
-        host.handle(message(MessageType.LEAVE_GAME, true));
+        serverData.handleMessage(host, message(MessageType.LEAVE_GAME, true));
         assertInstanceOf(ServerLobbyState.class, host.getState());
         assertInstanceOf(ServerLobbyState.class, guest.getState());
         assertEquals(0, serverData.getLobby().getHeader().roomHeaders().size());

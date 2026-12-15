@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import lab.daniel_and_filip.java_checkers.communication.Message;
 import lab.daniel_and_filip.java_checkers.communication.MessageType;
 import lab.daniel_and_filip.java_checkers.exceptions.LobbyException;
 import lab.daniel_and_filip.java_checkers.lobby.GameResult;
@@ -15,6 +16,7 @@ import  lab.daniel_and_filip.java_checkers.game.Game;
 import  lab.daniel_and_filip.java_checkers.game.Move;
 import lab.daniel_and_filip.java_checkers.lobby.Player;
 import lab.daniel_and_filip.java_checkers.lobby.Room;
+import lab.daniel_and_filip.java_checkers.state.State;
 
 public class ServerData {
     public record MoveResult(boolean accepted, boolean finished){}
@@ -22,8 +24,12 @@ public class ServerData {
     private final Lobby lobby = new Lobby();
     private final Map<Integer, ServerClientData> clients = new ConcurrentHashMap<>();
 
-    public Lobby getLobby(){
+    Lobby getLobby(){
         return lobby;
+    }
+
+    public synchronized State handleMessage(ServerClientData client, Message message){
+        return client.handle(message);
     }
 
     public synchronized boolean connect(ServerClientData client, String name){

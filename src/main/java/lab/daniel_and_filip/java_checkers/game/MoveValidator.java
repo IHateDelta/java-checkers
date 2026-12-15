@@ -12,7 +12,7 @@ public class MoveValidator {
      * @param toColumn
      * @return is move legal or not
      */
-    public Boolean validateMove(final Board board,
+    public synchronized Boolean validateMove(final Board board,
         final int playerId,
         final int fromRow, final int fromColumn,
         final int toRow, final int toColumn) {

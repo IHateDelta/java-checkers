@@ -1,4 +1,4 @@
-package lab.daniel_and_filip.java_checkers.Board;
+package lab.daniel_and_filip.java_checkers.game;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
