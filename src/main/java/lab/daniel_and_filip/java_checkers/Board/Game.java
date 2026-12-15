@@ -1,0 +1,52 @@
+package lab.daniel_and_filip.java_checkers.Board;
+
+import java.io.Serializable;
+
+public class Game implements Serializable {
+
+    private Board board;
+    private int[] players = new int[2];
+    private int turn = 0;
+    private int turnCounter = 0;
+    private int winner = -1;
+
+    Game() {
+        board = new Board();
+    }
+    Game(final int playerId1, final int playerId2) {
+        board = new Board(playerId1, playerId2);
+        players[0] = playerId1;
+        players[1] = playerId2;
+    }
+
+    private void nextTurn() {
+        turn = 1 - turn;
+        turnCounter++;
+    }
+    
+    public synchronized int getCurrentPlayerId() {
+        return players[turn];
+    }
+    public synchronized int getWinner() {
+        return players[winner];
+    }
+
+    /**
+     *
+     * @param playerId
+     * @param move
+     * @return was moving succesful
+     */
+    public synchronized Boolean makeAMove(final int playerId, final Move move)
+            throws GameOverException {
+        if (board.move(playerId, move) && winner != -1) {
+            if (board.gameOver()) {
+                winner = 1 - turn;
+                throw new GameOverException();
+            }
+            nextTurn();
+            return true;
+        }
+        return false;
+    }
+}
