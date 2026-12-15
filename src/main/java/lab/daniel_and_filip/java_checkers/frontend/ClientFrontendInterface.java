@@ -3,15 +3,15 @@ package lab.daniel_and_filip.java_checkers.frontend;
 import java.util.ArrayList;
 
 import lab.daniel_and_filip.java_checkers.lobby.GameResult;
-import lab.daniel_and_filip.java_checkers.mockgame.MockGame;
-import lab.daniel_and_filip.java_checkers.mockgame.MockMove;
+import  lab.daniel_and_filip.java_checkers.game.Game;
+import  lab.daniel_and_filip.java_checkers.game.Move;
 import lab.daniel_and_filip.java_checkers.lobby.Player;
 import lab.daniel_and_filip.java_checkers.lobby.Room;
 
 public interface ClientFrontendInterface {
     String getName();
 
-    MockMove getMove();
+    Move getMove();
 
     default void onClientReady(ClientActions actions){}
 
@@ -27,9 +27,9 @@ public interface ClientFrontendInterface {
 
     default void onPlayerLeft(Player.PlayerHeader player){}
 
-    default void onGameStarted(MockGame game){}
+    default void onGameStarted(Game game){}
 
-    default void onGameUpdated(MockGame game){}
+    default void onGameUpdated(Game game){}
 
     default void onGameFinished(GameResult gameResult){}
 

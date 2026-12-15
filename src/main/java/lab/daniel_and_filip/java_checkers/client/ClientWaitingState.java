@@ -4,7 +4,7 @@ import java.util.ArrayList;
 
 import lab.daniel_and_filip.java_checkers.communication.MessageType;
 import lab.daniel_and_filip.java_checkers.lobby.GameResult;
-import lab.daniel_and_filip.java_checkers.mockgame.MockGame;
+import  lab.daniel_and_filip.java_checkers.game.Game;
 import lab.daniel_and_filip.java_checkers.lobby.Player;
 import lab.daniel_and_filip.java_checkers.lobby.Room;
 import lab.daniel_and_filip.java_checkers.state.State;
@@ -24,9 +24,9 @@ public class ClientWaitingState extends State {
         socketHandlers.put(MessageType.I_PLAYER_LEFT,
             new ClientInformHandler<Player.PlayerHeader>(clientData, MessageType.I_PLAYER_LEFT, clientData::playerLeft));
         socketHandlers.put(MessageType.I_GAME_STARTED,
-            new ClientInformHandler<MockGame>(clientData, MessageType.I_GAME_STARTED, clientData::gameStarted));
+            new ClientInformHandler<Game>(clientData, MessageType.I_GAME_STARTED, clientData::gameStarted));
         socketHandlers.put(MessageType.I_UPDATE_GAME,
-            new ClientInformHandler<MockGame>(clientData, MessageType.I_UPDATE_GAME, clientData::updateGame));
+            new ClientInformHandler<Game>(clientData, MessageType.I_UPDATE_GAME, clientData::updateGame));
         socketHandlers.put(MessageType.I_GAME_FINISHED,
             new ClientInformHandler<GameResult>(clientData, MessageType.I_GAME_FINISHED, clientData::gameFinished));
         socketHandlers.put(MessageType.V_SET_NAME,

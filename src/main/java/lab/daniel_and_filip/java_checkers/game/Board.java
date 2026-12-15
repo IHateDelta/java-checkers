@@ -1,4 +1,4 @@
-package lab.daniel_and_filip.java_checkers.Board;
+package lab.daniel_and_filip.java_checkers.game;
 
 import java.io.Serializable;
 
@@ -36,6 +36,20 @@ public class Board implements Serializable {
         boardInit(player1, player2);
         players[0] = player1;
         players[1] = player2;
+    }
+
+    // private constructor for copying
+    private Board(final int boardSize, final Piece[][] board, final MoveValidator validator, final int[] players, final int[] piecesCounter) {
+        this.boardSize = boardSize;
+        this.board = board;
+        this.validator = validator;
+        this.players = players;
+        this.piecesCounter = piecesCounter;
+    }
+
+    //copy constructor
+    public Board(Board other) {
+        this(other.boardSize, other.board, other.validator, other.players, other.piecesCounter);
     }
 
     private void boardInit(int player1, int player2) {

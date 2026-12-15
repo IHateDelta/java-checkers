@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import lab.daniel_and_filip.java_checkers.communication.Message;
 import lab.daniel_and_filip.java_checkers.communication.MessageType;
-import lab.daniel_and_filip.java_checkers.mockgame.MockMove;
+import  lab.daniel_and_filip.java_checkers.game.Move;
 
 class ClientSocketActionsTest {
     @Test
@@ -25,7 +25,7 @@ class ClientSocketActionsTest {
         actions.joinGame(12);
         actions.leaveGame();
         actions.startGame();
-        MockMove move = new MockMove();
+        Move move = new Move(0,0,0,0);
         actions.sendMove(move);
 
         try(ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))){
@@ -42,8 +42,8 @@ class ClientSocketActionsTest {
         assertEquals(type, message.getType());
         if(data == null){
             assertNull(message.getData());
-        }else if(data instanceof MockMove){
-            assertInstanceOf(MockMove.class, message.getData().getRawData());
+        }else if(data instanceof Move){
+            assertInstanceOf(Move.class, message.getData().getRawData());
         }else{
             assertEquals(data, message.getData().getRawData());
         }

@@ -3,8 +3,8 @@ package lab.daniel_and_filip.java_checkers.frontend;
 import java.util.ArrayList;
 
 import lab.daniel_and_filip.java_checkers.lobby.GameResult;
-import lab.daniel_and_filip.java_checkers.mockgame.MockGame;
-import lab.daniel_and_filip.java_checkers.mockgame.MockMove;
+import  lab.daniel_and_filip.java_checkers.game.Game;
+import  lab.daniel_and_filip.java_checkers.game.Move;
 import lab.daniel_and_filip.java_checkers.lobby.Player;
 import lab.daniel_and_filip.java_checkers.lobby.Room;
 
@@ -15,8 +15,8 @@ public class MockClientFrontend implements ClientFrontendInterface {
     }
 
     @Override
-    public MockMove getMove(){
-        return new MockMove();
+    public Move getMove(){
+        return new Move(0,0,0,0);
     }
 
     @Override
@@ -50,12 +50,12 @@ public class MockClientFrontend implements ClientFrontendInterface {
     }
 
     @Override
-    public void onGameStarted(MockGame game){
+    public void onGameStarted(Game game){
         System.out.println("Game started");
     }
 
     @Override
-    public void onGameUpdated(MockGame game){
+    public void onGameUpdated(Game game){
         System.out.println("Game updated");
     }
 

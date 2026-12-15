@@ -9,7 +9,7 @@ import lab.daniel_and_filip.java_checkers.communication.Message;
 import lab.daniel_and_filip.java_checkers.communication.MessageData;
 import lab.daniel_and_filip.java_checkers.communication.MessageType;
 import lab.daniel_and_filip.java_checkers.frontend.ClientActions;
-import lab.daniel_and_filip.java_checkers.mockgame.MockMove;
+import  lab.daniel_and_filip.java_checkers.game.Move;
 
 public class ClientSocketActions implements ClientActions {
     private final ObjectOutputStream out;
@@ -39,7 +39,7 @@ public class ClientSocketActions implements ClientActions {
     }
 
     @Override
-    public void sendMove(MockMove move){
+    public void sendMove(Move move){
         send(MessageType.SEND_MOVE, move);
     }
 

@@ -14,8 +14,8 @@ import lab.daniel_and_filip.java_checkers.communication.MessageRequest;
 import lab.daniel_and_filip.java_checkers.communication.MessageSender;
 import lab.daniel_and_filip.java_checkers.communication.MessageType;
 import lab.daniel_and_filip.java_checkers.frontend.ClientFrontendInterface;
-import lab.daniel_and_filip.java_checkers.mockgame.MockGame;
-import lab.daniel_and_filip.java_checkers.mockgame.MockMove;
+import  lab.daniel_and_filip.java_checkers.game.Game;
+import  lab.daniel_and_filip.java_checkers.game.Move;
 import lab.daniel_and_filip.java_checkers.lobby.Room;
 
 class ClientWaitingStateTest {
@@ -45,7 +45,7 @@ class ClientWaitingStateTest {
         assertSame(rooms, clientData.rooms);
         assertSame(rooms, frontend.rooms);
 
-        MockGame game = new MockGame();
+        Game game = new Game();
         state.getHandler(MessageType.I_GAME_STARTED)
             .handle(new Message(MessageType.I_GAME_STARTED, new MessageData<>(game)), null, state);
         assertSame(game, clientData.game);
@@ -55,7 +55,7 @@ class ClientWaitingStateTest {
     private static class TestFrontend implements ClientFrontendInterface {
         private int connectedPlayerId;
         private ArrayList<Room.RoomHeader> rooms;
-        private MockGame startedGame;
+        private Game startedGame;
 
         @Override
         public String getName(){
@@ -63,8 +63,8 @@ class ClientWaitingStateTest {
         }
 
         @Override
-        public MockMove getMove(){
-            return new MockMove();
+        public Move getMove(){
+            return new Move(0,0,0,0);
         }
 
         @Override
@@ -78,7 +78,7 @@ class ClientWaitingStateTest {
         }
 
         @Override
-        public void onGameStarted(MockGame game){
+        public void onGameStarted(Game game){
             startedGame = game;
         }
     }

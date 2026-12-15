@@ -1,14 +1,14 @@
 package lab.daniel_and_filip.java_checkers.lobby;
 
-import lab.daniel_and_filip.java_checkers.mockgame.MockGame;
-import lab.daniel_and_filip.java_checkers.mockgame.MockMove;
+import lab.daniel_and_filip.java_checkers.exceptions.RoomException;
+import org.javatuples.Pair;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.io.Serializable;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import lab.daniel_and_filip.java_checkers.exceptions.RoomException;
-import org.javatuples.Pair;
+import  lab.daniel_and_filip.java_checkers.game.Game;
+import  lab.daniel_and_filip.java_checkers.game.Move;
 
 /**
  *
@@ -22,13 +22,13 @@ public class Room {
     private final int id = NEXT_ID.getAndIncrement();
     private final Player[] players;
     private boolean started;
-    private MockGame game;
+    private Game game;
     
     public Room(Player host) throws RoomException{
         if (host == null || host.isInGame()) {
             throw new RoomException();
         }
-        game = new MockGame();
+        game = null;
         started = false;
         players = new Player[2];
         players[0] = host;
@@ -104,26 +104,28 @@ public class Room {
             throw new RoomException();
         }
         started = true;
+        game = new Game(players[0].getHeader().id(), players[1].getHeader().id());
     }
     
-    public synchronized GameResult turn(Player player, MockMove move) throws RoomException{
-        int id;
-        if(player == players[0]){
-            id = 0;
-        }else if(player==players[1]){
-            id = 1;
-        }else{
-            throw new RoomException();
-        }
-        boolean finished = game.turn(id, move);
+    public synchronized GameResult turn(Player player, Move move) throws RoomException{
+        boolean finished = game.makeAMove(player.getHeader().id(), move);
         if(finished){
-            int winner = game.getWinner();
             players[0].setInGame(false);
-            players[1].setInGame(false); 
+            players[1].setInGame(false);
+            int winnerId = game.getWinner();
+            int winnerIndex;
+            if(winnerId == players[0].getHeader().id()){
+                winnerIndex = 0;
+            }else if(winnerId == players[1].getHeader().id()){
+                winnerIndex = 1;
+            }else{
+                throw new RoomException();
+            }
+                
             return new GameResult(new ArrayList<Pair<Player.PlayerHeader,GameOutcome> >
                 (List.of(
-                    new Pair<>(players[winner].getHeader(), GameOutcome.WIN),
-                    new Pair<>(players[1 - winner].getHeader(),GameOutcome.LOSE)
+                    new Pair<>(players[winnerIndex].getHeader(), GameOutcome.WIN),
+                    new Pair<>(players[1 - winnerIndex].getHeader(),GameOutcome.LOSE)
                 ))
             );
         }else{
@@ -131,8 +133,11 @@ public class Room {
         }
     }
 
-    public synchronized MockGame getGame(){
-        return game.copy();
+    public synchronized Game getGame() throws RoomException{
+        if(game == null){
+            throw new RoomException();
+        }
+        return new Game(game);
     }
 
     public synchronized boolean isStarted(){

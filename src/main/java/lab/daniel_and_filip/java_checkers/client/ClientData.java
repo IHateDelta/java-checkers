@@ -4,7 +4,7 @@ import java.util.ArrayList;
 
 import lab.daniel_and_filip.java_checkers.frontend.ClientFrontendInterface;
 import lab.daniel_and_filip.java_checkers.lobby.GameResult;
-import lab.daniel_and_filip.java_checkers.mockgame.MockGame;
+import  lab.daniel_and_filip.java_checkers.game.Game;
 import lab.daniel_and_filip.java_checkers.lobby.Player;
 import lab.daniel_and_filip.java_checkers.lobby.Room;
 
@@ -15,7 +15,7 @@ import lab.daniel_and_filip.java_checkers.lobby.Room;
 public class ClientData {
     public int playerId;
     public int gameId;
-    public MockGame game;
+    public Game game;
     public GameResult gameResult;
     public ArrayList<Room.RoomHeader> rooms;
 
@@ -53,12 +53,12 @@ public class ClientData {
         frontend.onPlayerLeft(player);
     }
 
-    public void gameStarted(MockGame game){
+    public void gameStarted(Game game){
         this.game = game;
         frontend.onGameStarted(game);
     }
 
-    public void updateGame(MockGame game){
+    public void updateGame(Game game){
         this.game = game;
         frontend.onGameUpdated(game);
     }

@@ -1,6 +1,8 @@
-package lab.daniel_and_filip.java_checkers.Board;
+package lab.daniel_and_filip.java_checkers.game;
 
 import java.io.Serializable;
+
+import lab.daniel_and_filip.java_checkers.exceptions.GameException;
 
 public class Game implements Serializable {
 
@@ -10,13 +12,27 @@ public class Game implements Serializable {
     private int turnCounter = 0;
     private int winner = -1;
 
-    Game() {
+    public Game() {
         board = new Board();
     }
-    Game(final int playerId1, final int playerId2) {
+
+    public Game(final int playerId1, final int playerId2) {
         board = new Board(playerId1, playerId2);
         players[0] = playerId1;
         players[1] = playerId2;
+    }
+
+    //private constructor for cloning
+    private Game(final Board board, final int[] players, final int turn, final int turnCounter, final int winner){
+        this.board = new Board(board);
+        this.players = players;
+        this.turn = turn;
+        this.turnCounter = turnCounter;
+        this.winner = winner;
+    }
+
+    public Game(Game other) {
+        this(other.board,other.players,other.turn,other.turnCounter,other.winner);
     }
 
     private void nextTurn() {
@@ -38,15 +54,18 @@ public class Game implements Serializable {
      * @return was moving succesful
      */
     public synchronized Boolean makeAMove(final int playerId, final Move move)
-            throws GameOverException {
+            throws GameException {
         if (board.move(playerId, move) && winner != -1) {
             if (board.gameOver()) {
                 winner = 1 - turn;
-                throw new GameOverException();
+                return true;
+            }else{
+                nextTurn();
+                return false;
             }
-            nextTurn();
-            return true;
+            
+        }else{
+            throw new GameException();
         }
-        return false;
     }
 }

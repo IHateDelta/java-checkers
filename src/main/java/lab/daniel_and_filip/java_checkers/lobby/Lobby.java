@@ -1,7 +1,7 @@
 package lab.daniel_and_filip.java_checkers.lobby;
 
-import lab.daniel_and_filip.java_checkers.mockgame.MockGame;
-import lab.daniel_and_filip.java_checkers.mockgame.MockMove;
+import  lab.daniel_and_filip.java_checkers.game.Game;
+import  lab.daniel_and_filip.java_checkers.game.Move;
 import java.util.ArrayList;
 import java.util.List;
 import java.io.Serializable;
@@ -130,7 +130,7 @@ public class Lobby {
         room.start(host);
     }
     
-    public synchronized GameResult turnGame(int playerId, int roomId, MockMove move)throws LobbyException{
+    public synchronized GameResult turnGame(int playerId, int roomId, Move move)throws LobbyException{
         Player player = getPlayerById(playerId);
         Room room = getRoomById(roomId);
         GameResult result = room.turn(player,move);
@@ -144,7 +144,7 @@ public class Lobby {
         return getRoomById(roomId).getPlayers();
     }
 
-    public synchronized MockGame getRoomGame(int roomId) throws LobbyException{
+    public synchronized Game getRoomGame(int roomId) throws LobbyException{
         return getRoomById(roomId).getGame();
     }
 

@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import lab.daniel_and_filip.java_checkers.game.Board;
+import lab.daniel_and_filip.java_checkers.game.Move;
 import org.junit.jupiter.api.Test;
 
 public class BoardTest {
@@ -33,24 +35,24 @@ public class BoardTest {
         assertEquals(2, moveB.getToColumn());
         assertEquals(4, moveB.getToRow());
 
-        assertTrue(board.move(moveA));
-        assertTrue(board.move(moveB));
+        assertTrue(board.move(0, moveA));
+        assertTrue(board.move(0, moveB));
 
         Move moveC = new Move("B6", "A5");
-        assertTrue(board.move(moveC));
+        assertTrue(board.move(1, moveC));
     }
     /** */
     @Test
     public void takesTest() {
         Board board = new Board();
-        board.move(new Move("A3", "B4"));
-        board.move(new Move("B4", "C5"));
+        board.move(0, new Move("A3", "B4"));
+        board.move(0, new Move("B4", "C5"));
 
         assertNotNull(board.getSquare(4, 2));
         assertNotNull(board.getSquare(5, 1));
         assertNotEquals(board.getSquare(5, 1).wTeam(),
             board.getSquare(4, 2).wTeam());
 
-        assertTrue(board.move(new Move("B6", "D4")));
+        assertTrue(board.move(1, new Move("B6", "D4")));
     }
 }
