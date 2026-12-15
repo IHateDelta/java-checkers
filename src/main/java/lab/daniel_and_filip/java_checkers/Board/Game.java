@@ -24,8 +24,11 @@ public class Game implements Serializable {
         turnCounter++;
     }
     
-    public synchronized int getCurrentPlayerId(){
+    public synchronized int getCurrentPlayerId() {
         return players[turn];
+    }
+    public synchronized int getWinner() {
+        return players[winner];
     }
 
     /**
@@ -34,8 +37,13 @@ public class Game implements Serializable {
      * @param move
      * @return was moving succesful
      */
-    public Boolean makeAMove(final int playerId, final Move move) {
-        if (board.move(playerId, move)) {
+    public synchronized Boolean makeAMove(final int playerId, final Move move)
+            throws GameOverException {
+        if (board.move(playerId, move) && winner != -1) {
+            if (board.gameOver()) {
+                winner = 1 - turn;
+                throw new GameOverException();
+            }
             nextTurn();
             return true;
         }

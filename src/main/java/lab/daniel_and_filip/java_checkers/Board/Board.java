@@ -122,7 +122,7 @@ public class Board implements Serializable {
     /**checks if either side ran out of pieces
      * @return is game over
      */
-    public Boolean piecesCheck() {
+    public Boolean gameOver() {
         if (piecesCounter[0] == 0 || piecesCounter[1] == 0) {
             return true;
         }
