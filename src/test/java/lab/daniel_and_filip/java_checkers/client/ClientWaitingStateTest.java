@@ -13,12 +13,47 @@ import lab.daniel_and_filip.java_checkers.communication.MessageData;
 import lab.daniel_and_filip.java_checkers.communication.MessageRequest;
 import lab.daniel_and_filip.java_checkers.communication.MessageSender;
 import lab.daniel_and_filip.java_checkers.communication.MessageType;
+import lab.daniel_and_filip.java_checkers.frontend.ClientDataInterface;
 import lab.daniel_and_filip.java_checkers.frontend.ClientFrontendInterface;
 import  lab.daniel_and_filip.java_checkers.game.Game;
 import  lab.daniel_and_filip.java_checkers.game.Move;
 import lab.daniel_and_filip.java_checkers.lobby.Room;
 
 class ClientWaitingStateTest {
+    @Test
+    void clientDataInterfaceReportsRoomAndGameLifecycle(){
+        ClientData clientData = new ClientData(new TestFrontend());
+        ClientDataInterface frontendData = clientData;
+
+        assertEquals(false, frontendData.IsInRoom());
+        assertEquals(false, frontendData.IsGameStarted());
+
+        clientData.gameCreated(3);
+        assertEquals(true, frontendData.IsInRoom());
+        assertEquals(false, frontendData.IsGameStarted());
+
+        clientData.gameStarted(new Game());
+        assertEquals(true, frontendData.IsInRoom());
+        assertEquals(true, frontendData.IsGameStarted());
+
+        clientData.gameLeft(false);
+        assertEquals(true, frontendData.IsInRoom());
+        assertEquals(true, frontendData.IsGameStarted());
+
+        clientData.gameLeft(true);
+        assertEquals(false, frontendData.IsInRoom());
+        assertEquals(false, frontendData.IsGameStarted());
+
+        clientData.gameJoined(4);
+        assertEquals(true, frontendData.IsInRoom());
+        assertEquals(false, frontendData.IsGameStarted());
+
+        clientData.gameStarted(new Game());
+        clientData.gameFinished(null);
+        assertEquals(false, frontendData.IsInRoom());
+        assertEquals(false, frontendData.IsGameStarted());
+    }
+
     @Test
     void registersAndStoresServerInformMessages(){
         TestFrontend frontend = new TestFrontend();

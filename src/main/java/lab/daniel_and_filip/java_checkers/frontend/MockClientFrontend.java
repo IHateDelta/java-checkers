@@ -3,8 +3,8 @@ package lab.daniel_and_filip.java_checkers.frontend;
 import java.util.ArrayList;
 
 import lab.daniel_and_filip.java_checkers.lobby.GameResult;
-import  lab.daniel_and_filip.java_checkers.game.Game;
-import  lab.daniel_and_filip.java_checkers.game.Move;
+import lab.daniel_and_filip.java_checkers.game.Game;
+import lab.daniel_and_filip.java_checkers.game.Move;
 import lab.daniel_and_filip.java_checkers.lobby.Player;
 import lab.daniel_and_filip.java_checkers.lobby.Room;
 

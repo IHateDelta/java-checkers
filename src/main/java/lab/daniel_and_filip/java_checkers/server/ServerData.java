@@ -167,7 +167,7 @@ public class ServerData {
     }
 
     public synchronized void updateLobby(){
-        ArrayList<Room.RoomHeader> rooms = new ArrayList<>(lobby.getHeader().roomHeaders());
+        ArrayList<Room.RoomHeader> rooms = new ArrayList<>(lobby.availableRooms());
         for(ServerClientData client : clients.values()){
             send(client, MessageType.I_UPDATE_LOBBY, rooms);
         }

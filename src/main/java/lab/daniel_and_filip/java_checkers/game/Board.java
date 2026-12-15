@@ -144,4 +144,12 @@ public class Board implements Serializable {
         return false;
     }
 
+    public synchronized Piece[][] getPieces() {
+        Piece[][] copy = new Piece[boardSize][];
+        for(int row = 0; row < boardSize; row++){
+            copy[row] = Arrays.copyOf(board[row], board[row].length);
+        }
+        return copy;
+    }
+
 }

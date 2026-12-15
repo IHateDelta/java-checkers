@@ -33,6 +33,10 @@ public class Game implements Serializable {
         }
     }
 
+    public synchronized Board getBoard() {
+        return new Board(board);
+    }
+
     private void nextTurn() {
         turn = 1 - turn;
         turnCounter++;

@@ -38,7 +38,7 @@ public class Lobby {
         return new LobbyHeader(playerHeaders, roomHeaders);
     }
     
-    public synchronized List<Room.RoomHeader> avaibleRooms(){
+    public synchronized List<Room.RoomHeader> availableRooms(){
         ArrayList<Room.RoomHeader> roomHeaders = new ArrayList<>();
         
         for(Room room : rooms){
@@ -47,10 +47,6 @@ public class Lobby {
             }
         }
         return roomHeaders;
-    }
-
-    public synchronized List<Room.RoomHeader> availableRooms(){
-        return avaibleRooms();
     }
     
     private Player getPlayerById(int id) throws LobbyException{
