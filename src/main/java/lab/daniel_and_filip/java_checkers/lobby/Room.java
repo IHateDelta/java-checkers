@@ -7,7 +7,10 @@ import java.util.List;
 import java.io.Serializable;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import lab.daniel_and_filip.java_checkers.exceptions.GameOverException;
 import lab.daniel_and_filip.java_checkers.exceptions.RoomException;
+import lab.daniel_and_filip.java_checkers.Board.Game;
+import lab.daniel_and_filip.java_checkers.Board.Move;
 import org.javatuples.Pair;
 
 /**
@@ -22,13 +25,13 @@ public class Room {
     private final int id = NEXT_ID.getAndIncrement();
     private final Player[] players;
     private boolean started;
-    private MockGame game;
+    private Game game;
     
     public Room(Player host) throws RoomException{
         if (host == null || host.isInGame()) {
             throw new RoomException();
         }
-        game = new MockGame();
+        game = new Game();
         started = false;
         players = new Player[2];
         players[0] = host;
@@ -106,7 +109,7 @@ public class Room {
         started = true;
     }
     
-    public synchronized GameResult turn(Player player, MockMove move) throws RoomException{
+    public synchronized GameResult turn(Player player, Move move) throws RoomException{
         int id;
         if(player == players[0]){
             id = 0;
@@ -115,7 +118,12 @@ public class Room {
         }else{
             throw new RoomException();
         }
-        boolean finished = game.turn(id, move);
+        Boolean finished = false;
+        try{
+            game.makeAMove(id, move);
+        } catch(GameOverException e){
+            finished = true;
+        }
         if(finished){
             int winner = game.getWinner();
             players[0].setInGame(false);
@@ -131,7 +139,7 @@ public class Room {
         }
     }
 
-    public synchronized MockGame getGame(){
+    public synchronized Game getGame(){
         return game.copy();
     }
 

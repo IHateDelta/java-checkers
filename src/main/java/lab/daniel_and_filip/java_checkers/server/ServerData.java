@@ -15,6 +15,8 @@ import lab.daniel_and_filip.java_checkers.mockgame.MockGame;
 import lab.daniel_and_filip.java_checkers.mockgame.MockMove;
 import lab.daniel_and_filip.java_checkers.lobby.Player;
 import lab.daniel_and_filip.java_checkers.lobby.Room;
+import lab.daniel_and_filip.java_checkers.Board.Game;
+import lab.daniel_and_filip.java_checkers.Board.Move;
 
 public class ServerData {
     public record MoveResult(boolean accepted, boolean finished){}
@@ -73,7 +75,7 @@ public class ServerData {
         int roomId = client.getRoomId();
         try{
             lobby.startGame(client.getPlayerId(), roomId);
-            MockGame game = lobby.getRoomGame(roomId);
+            Game game = lobby.getRoomGame(roomId);
             for(ServerClientData roomClient : clientsInRoom(roomId)){
                 roomClient.setState(new ServerGameState(this, roomClient));
                 send(roomClient, MessageType.I_GAME_STARTED, game);
@@ -120,13 +122,13 @@ public class ServerData {
         return true;
     }
 
-    public synchronized MoveResult makeMove(ServerClientData client, MockMove move){
+    public synchronized MoveResult makeMove(ServerClientData client, Move move){
         int roomId = client.getRoomId();
         List<ServerClientData> roomClients = clientsInRoom(roomId);
         try{
             GameResult result = lobby.turnGame(client.getPlayerId(), roomId, move);
             if(result == null){
-                MockGame game = lobby.getRoomGame(roomId);
+                Game game = lobby.getRoomGame(roomId);
                 for(ServerClientData roomClient : roomClients){
                     send(roomClient, MessageType.I_UPDATE_GAME, game);
                 }

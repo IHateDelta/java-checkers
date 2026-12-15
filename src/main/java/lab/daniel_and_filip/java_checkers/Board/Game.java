@@ -12,15 +12,25 @@ public class Game implements Serializable {
     private int turnCounter = 0;
     private int winner = -1;
 
-    Game() {
+    public Game() {
         board = new Board();
         players[0] = 0;
         players[1] = 1;
     }
-    Game(final int playerId1, final int playerId2) {
+    public Game(final int playerId1, final int playerId2) {
         board = new Board(playerId1, playerId2);
         players[0] = playerId1;
         players[1] = playerId2;
+    }
+    Game(Board board, int[] players, int turn, int turnCounter, int winner){
+        this.board = board;
+        this.players = players;
+        this.turn = turn;
+        this.turnCounter = turnCounter;
+        this.winner = winner;
+    }
+    public Game copy() {
+        return new Game(board, players, turn, turnCounter, winner);
     }
 
     private void nextTurn() {
@@ -31,7 +41,11 @@ public class Game implements Serializable {
     public synchronized int getCurrentPlayerId() {
         return players[turn];
     }
+    /** @return winners game id (order they joined the game) */
     public synchronized int getWinner() {
+        return winner;
+    }
+    public synchronized int getWinerId() {
         return players[winner];
     }
 

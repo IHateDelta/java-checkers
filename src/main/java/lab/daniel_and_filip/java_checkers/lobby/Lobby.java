@@ -7,6 +7,8 @@ import java.util.List;
 import java.io.Serializable;
 
 import lab.daniel_and_filip.java_checkers.exceptions.LobbyException;
+import lab.daniel_and_filip.java_checkers.Board.Move;
+import lab.daniel_and_filip.java_checkers.Board.Game;
 
 /**
  *
@@ -130,7 +132,7 @@ public class Lobby {
         room.start(host);
     }
     
-    public synchronized GameResult turnGame(int playerId, int roomId, MockMove move)throws LobbyException{
+    public synchronized GameResult turnGame(int playerId, int roomId, Move move)throws LobbyException{
         Player player = getPlayerById(playerId);
         Room room = getRoomById(roomId);
         GameResult result = room.turn(player,move);
@@ -144,7 +146,7 @@ public class Lobby {
         return getRoomById(roomId).getPlayers();
     }
 
-    public synchronized MockGame getRoomGame(int roomId) throws LobbyException{
+    public synchronized Game getRoomGame(int roomId) throws LobbyException{
         return getRoomById(roomId).getGame();
     }
 
