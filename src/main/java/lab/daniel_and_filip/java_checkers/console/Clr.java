@@ -12,7 +12,8 @@ public enum Clr {
     FL("\033[33;43m"),
     L1("\033[97;44m"),
     L2("\033[97;42m"),
-    PR("\033[97;45m");
+    CM("\033[97;48:5:26m"),
+    PR("\033[93m");
     private String ansiCode;
     
     private Clr(String _ansiCode){

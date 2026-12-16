@@ -23,6 +23,7 @@ public class ConsoleFrontend implements ClientFrontendInterface {
     private final Object outputLock = new Object();
     private volatile ClientActions actions;
     private volatile ClientDataInterface data;
+    private String currentActionPrompt;
 
     @Override
     public String getName(){
@@ -54,6 +55,7 @@ public class ConsoleFrontend implements ClientFrontendInterface {
         printLine("Connected successfully!");
         printLine("Player ID: " + playerId);
         printLine("Welcome to the lobby.");
+        printCommand();
     }
 
     @Override
@@ -82,39 +84,44 @@ public class ConsoleFrontend implements ClientFrontendInterface {
             update.append(System.lineSeparator()).append("No rooms available.");
         }
         printLine(update.toString());
+        printCommand();
     }
 
     @Override
     public void onGameCreated(int gameId){
         printLine("Created room " + gameId + ". Waiting for another player to join...");
+        printCommand();
     }
 
     @Override
     public void onGameJoined(int gameId){
         printLine("Joined room " + gameId + ". Waiting for the game to start...");
+        printCommand();
     }
 
     @Override
     public void onPlayerJoined(Player.PlayerHeader player){
         printLine(player.Name() + " joined the room. The game is ready to start.");
+        printCommand();
     }
 
     @Override
     public void onPlayerLeft(Player.PlayerHeader player){
-        printLine(player.Name() + " left the room. Waiting for another player to join...");
+        printLine(player.Name() + " left the room.\n If you weren't host you become one. \n Waiting for another player to join...");
+        printCommand();
     }
 
     @Override
     public void onGameStarted(Game game){
         printLine("Game started.");
         drawBoard();
-        printTurnPrompt();
+        printCommand();
     }
 
     @Override
     public void onGameUpdated(Game game){
         drawBoard();
-        printTurnPrompt();
+        printCommand();
     }
 
     @Override
@@ -128,11 +135,17 @@ public class ConsoleFrontend implements ClientFrontendInterface {
                 + "\tOutcome: " + outcome);
         }
         printLine("Returning to the lobby.");
+        printCommand();
     }
 
     @Override
     public void onGameLeft(boolean accepted){
-        printLine(accepted ? "Left the room." : "Could not leave the room.");
+        if(accepted){
+            printLine("Left the room.");
+        }else{
+            printLine("Could not leave the room.");
+        }
+        printCommand();
     }
 
     @Override
@@ -140,6 +153,7 @@ public class ConsoleFrontend implements ClientFrontendInterface {
         if(!accepted){
             printLine("Could not start the game. The room may need another player.");
         }
+        printCommand();
     }
 
     @Override
@@ -147,11 +161,11 @@ public class ConsoleFrontend implements ClientFrontendInterface {
         if(!accepted){
             printLine("Move rejected. Check the move and try again.");
         }
+        printCommand();
     }
 
     private void readCommands(){
         while(true){
-            printPrompt(commandPrompt());
             if(!scanner.hasNextLine()){
                 return;
             }
@@ -169,17 +183,6 @@ public class ConsoleFrontend implements ClientFrontendInterface {
                 return;
             }
         }
-    }
-
-    private String commandPrompt(){
-        ClientDataInterface clientData = data;
-        if(clientData.IsGameStarted()){
-            return "Game (move <from> <to> | leave | quit)> ";
-        }
-        if(clientData.IsInRoom()){
-            return "Room (start | leave | quit)> ";
-        }
-        return "Lobby (create | join <roomId> | quit)> ";
     }
 
     private boolean handleCommand(String[] command){
@@ -208,9 +211,11 @@ public class ConsoleFrontend implements ClientFrontendInterface {
                 clientActions.joinGame(Integer.parseInt(command[1]));
             }catch(NumberFormatException e){
                 printLine("Room ID must be a number.");
+                printCommand();
             }
         }else{
             printLine("Use 'create', 'join <roomId>', or 'quit'.");
+            printCommand();
         }
     }
 
@@ -221,6 +226,7 @@ public class ConsoleFrontend implements ClientFrontendInterface {
             clientActions.leaveGame();
         }else{
             printLine("Use 'start', 'leave', or 'quit'.");
+            printCommand();
         }
     }
 
@@ -233,10 +239,12 @@ public class ConsoleFrontend implements ClientFrontendInterface {
         if(command.length != 3 || !command[0].equalsIgnoreCase("move")
                 || !isCoordinate(command[1]) || !isCoordinate(command[2])){
             printLine("Use 'move <from> <to>' (for example: move A3 B4), 'leave', or 'quit'.");
+            printCommand();
             return;
         }
         if(!clientData.isMyTurn()){
             printLine("It is not your turn yet.");
+            printCommand();
             return;
         }
         clientActions.sendMove(new Move(command[1], command[2]));
@@ -244,13 +252,6 @@ public class ConsoleFrontend implements ClientFrontendInterface {
 
     private boolean isCoordinate(String coordinate){
         return coordinate.matches("(?i)[a-h][1-8]");
-    }
-
-    private void printTurnPrompt(){
-        ClientDataInterface clientData = data;
-        printLine(clientData.isMyTurn()
-            ? "It's your turn. Enter 'move <from> <to>'."
-            : "Waiting for the other player.");
     }
 
     private Clr colorHelper(int i, int j, Piece[][] pieces, int wi) {
@@ -276,36 +277,6 @@ public class ConsoleFrontend implements ClientFrontendInterface {
             }
         }
     }
-    
-    /*
-    private void drawBoard(){
-        Board board = data.getBoard();
-        if(board == null){
-            printLine("Board is not available.");
-            return;
-        }
-        Piece[][] pieces = board.getPieces();
-        int[] wb = data.getWhiteBlack();
-        StringBuilder rendered = new StringBuilder("   A  B  C  D  E  F  G  H\n");
-        for(int row = pieces.length - 1; row >= 0; row--){
-            rendered.append(row + 1).append(' ');
-            for(int column = 0; column < pieces[row].length; column++){
-                Piece piece = pieces[row][column];
-                Clr color = piece == null
-                    ? ((row + column) % 2 == 0 ? Clr.FD : Clr.FL)
-                    : (piece.wTeam() == wb[0] ? Clr.CW : Clr.CB);
-                String marker = piece == null
-                    ? "   "
-                    : (piece.wTeam() == wb[0] ? " W " : " B ");
-                rendered.append(color.a()).append(marker).append(Clr.R.a());
-            }
-            rendered.append(' ').append(row + 1).append('\n');
-        }
-        rendered.append("   A  B  C  D  E  F  G  H");
-        printLine(rendered.toString());
-    }
-    */
-
     
     private void drawBoard() {
         Board board = data.getBoard();
@@ -372,13 +343,27 @@ public class ConsoleFrontend implements ClientFrontendInterface {
 
     private void printPrompt(String text){
         synchronized(outputLock){
-            System.out.println(Clr.PR.a() + text + Clr.R.a());
+            System.out.print(Clr.CM.a() + text + Clr.R.a());
+            System.out.flush();
+        }
+    }
+
+    private void printCommand(){
+        ClientDataInterface clientData = data;
+        if(!clientData.IsInRoom()){
+            printPrompt("Lobby (create | join <roomId> | quit) >");
+        }else if(!clientData.IsGameStarted()){
+            printPrompt("Room (start | leave | quit) >");
+        }else if(clientData.isMyTurn()){
+            printPrompt("Game (move <fromTile> <toTile> | leave | quit) >");
+        }else{
+            printPrompt("Game [waiting for opponent] (leave | quit) >");
         }
     }
 
     private void printLine(String text){
         synchronized(outputLock){
-            System.out.println(text);
+            System.out.println("\n" + Clr.PR.a() + text + Clr.R.a());
         }
     }
 }

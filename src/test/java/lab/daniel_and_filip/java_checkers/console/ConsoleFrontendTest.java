@@ -1,4 +1,3 @@
-/*
 package lab.daniel_and_filip.java_checkers.console;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -79,4 +78,3 @@ class ConsoleFrontendTest {
     }
 
 }
-*/
