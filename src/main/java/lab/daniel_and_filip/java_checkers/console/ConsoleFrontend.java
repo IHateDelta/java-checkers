@@ -2,132 +2,244 @@ package lab.daniel_and_filip.java_checkers.console;
 
 import java.util.ArrayList;
 import java.util.Scanner;
+
 import org.javatuples.Pair;
 
-import lab.daniel_and_filip.java_checkers.lobby.GameResult;
-import lab.daniel_and_filip.java_checkers.game.Game;
-import lab.daniel_and_filip.java_checkers.game.Move;
-import lab.daniel_and_filip.java_checkers.lobby.Player;
-import lab.daniel_and_filip.java_checkers.lobby.Room;
 import lab.daniel_and_filip.java_checkers.frontend.ClientActions;
 import lab.daniel_and_filip.java_checkers.frontend.ClientDataInterface;
 import lab.daniel_and_filip.java_checkers.frontend.ClientFrontendInterface;
 import lab.daniel_and_filip.java_checkers.game.Board;
-import lab.daniel_and_filip.java_checkers.lobby.GameOutcome;
+import lab.daniel_and_filip.java_checkers.game.Game;
+import lab.daniel_and_filip.java_checkers.game.Move;
 import lab.daniel_and_filip.java_checkers.game.Piece;
+import lab.daniel_and_filip.java_checkers.lobby.GameOutcome;
+import lab.daniel_and_filip.java_checkers.lobby.GameResult;
+import lab.daniel_and_filip.java_checkers.lobby.Player;
+import lab.daniel_and_filip.java_checkers.lobby.Room;
 
 public class ConsoleFrontend implements ClientFrontendInterface {
-    
-    private ClientActions actions;
-    private Scanner scanner;
-    private ClientDataInterface data;
-    
-    public ConsoleFrontend(ClientActions _actions){
-        actions = _actions;
-        scanner = new Scanner(System.console().reader());
-        data = null;
-    }
-    
-    @Override
-    public void onClientReady(ClientActions actions, ClientDataInterface clientData){
-        data = clientData;
-    }
-    
+    private final Scanner scanner = new Scanner(System.in);
+    private final Object outputLock = new Object();
+    private volatile ClientActions actions;
+    private volatile ClientDataInterface data;
+
     @Override
     public String getName(){
-        System.out.print("Insert your name:");
-        return scanner.next();
+        printPrompt("Insert your name:");
+        return scanner.nextLine().trim();
     }
 
     @Override
     public Move getMove(){
-        System.out.print("Move from:");
-        String moveFrom = scanner.next();
-        System.out.print("Move to:");
-        String moveTo = scanner.next();
-        return new Move(moveFrom,moveTo);
+        printPrompt("Move from:");
+        String moveFrom = scanner.nextLine().trim();
+        printPrompt("Move to:");
+        String moveTo = scanner.nextLine().trim();
+        return new Move(moveFrom, moveTo);
+    }
+
+    @Override
+    public void onClientReady(ClientActions clientActions, ClientDataInterface clientData){
+        actions = clientActions;
+        data = clientData;
+
+        Thread inputThread = new Thread(this::readCommands, "checkers-console-input");
+        inputThread.setDaemon(true);
+        inputThread.start();
     }
 
     @Override
     public void onConnected(int playerId){
-        System.out.println("Connected succesfully!");
-        System.out.println("Player ID: "+Integer.toString(playerId));
-        System.out.println("Welcome in Lobby!");
+        printLine("Connected successfully!");
+        printLine("Player ID: " + playerId);
+        printLine("Welcome to the lobby.");
     }
 
     @Override
     public void onLobbyUpdated(ArrayList<Room.RoomHeader> rooms){
-        if(!data.IsInRoom())
-        System.out.println("Avaible rooms:");
-        for(Room.RoomHeader room: rooms){
-            System.out.println("Room ID: "+Integer.toString(room.id())
-                +"\tHost Id: "+Integer.toString(room.playerHeaders().get(0).id())
-                +"\tHost Name: "+room.playerHeaders().get(0).Name()
-            );
+        ClientDataInterface clientData = data;
+        if(clientData == null || clientData.IsInRoom()){
+            return;
         }
+
+        StringBuilder update = new StringBuilder("Available rooms:");
+        boolean foundRoom = false;
+        for(Room.RoomHeader room : rooms){
+            if(room.started() || room.playerHeaders().size() >= 2){
+                continue;
+            }
+            foundRoom = true;
+            update.append(System.lineSeparator())
+                .append("Room ID: ").append(room.id());
+            if(!room.playerHeaders().isEmpty()){
+                Player.PlayerHeader host = room.playerHeaders().get(0);
+                update.append("\tHost ID: ").append(host.id())
+                    .append("\tHost name: ").append(host.Name());
+            }
+        }
+        if(!foundRoom){
+            update.append(System.lineSeparator()).append("No rooms available.");
+        }
+        printLine(update.toString());
     }
 
     @Override
     public void onGameCreated(int gameId){
-        System.out.println("Created game " + gameId);
-        System.out.println("Waiting for another player to join...");
+        printLine("Created room " + gameId + ". Waiting for another player to join...");
     }
 
     @Override
     public void onGameJoined(int gameId){
-        System.out.println("Joined game " + gameId);
-        System.out.println("Waiting for game to start...");
+        printLine("Joined room " + gameId + ". Waiting for the game to start...");
     }
 
     @Override
     public void onPlayerJoined(Player.PlayerHeader player){
-        System.out.println("Player joined: ");
-        System.out.println("Player ID: "+Integer.toString(player.id()));
-        System.out.println("Player Name: "+player.Name());
-        System.out.println("Game is ready to start...");
+        printLine(player.Name() + " joined the room. The game is ready to start.");
     }
 
     @Override
     public void onPlayerLeft(Player.PlayerHeader player){
-        System.out.println("Player left: ");
-        System.out.println("Player ID: "+Integer.toString(player.id()));
-        System.out.println("Player Name: "+player.Name());
-        System.out.println("If you weren't host, you become the new host of this game.");
-        System.out.println("Waiting for another player to join...");
+        printLine(player.Name() + " left the room. Waiting for another player to join...");
     }
 
     @Override
     public void onGameStarted(Game game){
-        System.out.println("Game started!");
+        printLine("Game started.");
         drawBoard();
-        if(data.isMyTurn()){
-            sendMove(false);
-        }
+        printTurnPrompt();
     }
 
     @Override
     public void onGameUpdated(Game game){
         drawBoard();
-        if(data.isMyTurn()){
-            sendMove(false);
-        }
+        printTurnPrompt();
     }
 
     @Override
     public void onGameFinished(GameResult gameResult){
         drawBoard();
-        System.out.println("Game finished!");
-        for(Pair<Player.PlayerHeader, GameOutcome> outcomePair: gameResult.PlayerResults()){
+        printLine("Game finished!");
+        for(Pair<Player.PlayerHeader, GameOutcome> outcomePair : gameResult.PlayerResults()){
             Player.PlayerHeader player = outcomePair.getValue0();
             GameOutcome outcome = outcomePair.getValue1();
-            System.out.println("Player ID: "+Integer.toString(player.id())
-                +"\tPlayer Name: "+player.Name()
-                +"\tOutcome: "+outcome.toString()
-            );
+            printLine("Player ID: " + player.id() + "\tPlayer name: " + player.Name()
+                + "\tOutcome: " + outcome);
         }
-        System.out.println("Returning to lobby...");
+        printLine("Returning to the lobby.");
     }
-    
+
+    @Override
+    public void onGameLeft(boolean accepted){
+        printLine(accepted ? "Left the room." : "Could not leave the room.");
+    }
+
+    @Override
+    public void onStartGame(boolean accepted){
+        if(!accepted){
+            printLine("Could not start the game. The room may need another player.");
+        }
+    }
+
+    @Override
+    public void onMoveSent(boolean accepted){
+        if(!accepted){
+            printLine("Move rejected. Check the move and try again.");
+        }
+    }
+
+    private void readCommands(){
+        while(true){
+            printPrompt(commandPrompt());
+            if(!scanner.hasNextLine()){
+                return;
+            }
+
+            String line = scanner.nextLine().trim();
+            if(line.isEmpty()){
+                continue;
+            }
+            handleCommand(line.split("\\s+"));
+        }
+    }
+
+    private String commandPrompt(){
+        ClientDataInterface clientData = data;
+        if(clientData.IsGameStarted()){
+            return "Game (move <from> <to> | leave)> ";
+        }
+        if(clientData.IsInRoom()){
+            return "Room (start | leave)> ";
+        }
+        return "Lobby (create | join <roomId>)> ";
+    }
+
+    private void handleCommand(String[] command){
+        ClientDataInterface clientData = data;
+        ClientActions clientActions = actions;
+
+        if(clientData.IsGameStarted()){
+            handleGameCommand(command, clientData, clientActions);
+        }else if(clientData.IsInRoom()){
+            handleRoomCommand(command, clientActions);
+        }else{
+            handleLobbyCommand(command, clientActions);
+        }
+    }
+
+    private void handleLobbyCommand(String[] command, ClientActions clientActions){
+        if(command.length == 1 && command[0].equalsIgnoreCase("create")){
+            clientActions.createGame();
+        }else if(command.length == 2 && command[0].equalsIgnoreCase("join")){
+            try{
+                clientActions.joinGame(Integer.parseInt(command[1]));
+            }catch(NumberFormatException e){
+                printLine("Room ID must be a number.");
+            }
+        }else{
+            printLine("Use 'create' or 'join <roomId>'.");
+        }
+    }
+
+    private void handleRoomCommand(String[] command, ClientActions clientActions){
+        if(command.length == 1 && command[0].equalsIgnoreCase("start")){
+            clientActions.startGame();
+        }else if(command.length == 1 && command[0].equalsIgnoreCase("leave")){
+            clientActions.leaveGame();
+        }else{
+            printLine("Use 'start' or 'leave'.");
+        }
+    }
+
+    private void handleGameCommand(String[] command, ClientDataInterface clientData,
+            ClientActions clientActions){
+        if(command.length == 1 && command[0].equalsIgnoreCase("leave")){
+            clientActions.leaveGame();
+            return;
+        }
+        if(command.length != 3 || !command[0].equalsIgnoreCase("move")
+                || !isCoordinate(command[1]) || !isCoordinate(command[2])){
+            printLine("Use 'move <from> <to>' (for example: move A3 B4), or 'leave'.");
+            return;
+        }
+        if(!clientData.isMyTurn()){
+            printLine("It is not your turn yet.");
+            return;
+        }
+        clientActions.sendMove(new Move(command[1], command[2]));
+    }
+
+    private boolean isCoordinate(String coordinate){
+        return coordinate.matches("(?i)[a-h][1-8]");
+    }
+
+    private void printTurnPrompt(){
+        ClientDataInterface clientData = data;
+        printLine(clientData.isMyTurn()
+            ? "It's your turn. Enter 'move <from> <to>'."
+            : "Waiting for the other player.");
+    }
+
     private Clr colorHelper(int i,int j,Piece p, int wi){
         if(i+j%2 == 0){
             if(0<=i && i<=7 && 0<=j && j<=7){
@@ -150,7 +262,6 @@ public class ConsoleFrontend implements ClientFrontendInterface {
                 return Clr.L1;
             }
         }
-        
     }
 
     private void drawBoard(){
@@ -158,15 +269,15 @@ public class ConsoleFrontend implements ClientFrontendInterface {
         Piece[][] pieces = board.getPieces();
         int boardSize = 8;
         int[] wb = data.getWhiteBlack();
-        
+
         String[] pieceRows = {
             "  ▄▄  ",
             " ████ ",
             "  ▀▀  "
         };
-        
+
         String bs = "";
-        
+
         // Top digits
         for(int j=-1;j<=boardSize;j++){
             bs += colorHelper(-1,j,null,wb[0]).a();
@@ -175,7 +286,7 @@ public class ConsoleFrontend implements ClientFrontendInterface {
             else
                 bs += "  " + ('1'+j)+"   ";
         }bs += Clr.R.a() + "\n";
-        
+
         // Board center
         for(int i=-1;i<boardSize;i++){
             for(int k=0;k<3;k++){
@@ -198,7 +309,7 @@ public class ConsoleFrontend implements ClientFrontendInterface {
                 bs += Clr.R.a() + "\n";
             }
         }
-        
+
         // Bottom digits
         for(int j=-1;j<=boardSize;j++){
             bs += colorHelper(8,j,null,wb[0]).a();
@@ -207,17 +318,20 @@ public class ConsoleFrontend implements ClientFrontendInterface {
             else
                 bs += "  " + ('1'+j)+"   ";
         }bs += Clr.R.a() + "\n";
-        
+
         System.out.print(bs);
     }
 
-    private void sendMove(boolean repeat){
-        if(repeat){
-            System.out.println("Invalid move, try again!");
-        }else{
-            System.out.println("It's your turn! Send your move!");
+    private void printPrompt(String text){
+        synchronized(outputLock){
+            System.out.print(text);
+            System.out.flush();
         }
-        Move move = getMove();
-        actions.sendMove(move);
+    }
+
+    private void printLine(String text){
+        synchronized(outputLock){
+            System.out.println(text);
+        }
     }
 }
