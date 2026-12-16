@@ -12,4 +12,6 @@ public interface ClientDataInterface {
     boolean isMyTurn();
 
     int getMyId();
+    
+    int[] getWhiteBlack();
 }

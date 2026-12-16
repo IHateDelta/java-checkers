@@ -36,6 +36,11 @@ public class Game implements Serializable {
     public synchronized Board getBoard() {
         return new Board(board);
     }
+    
+    public synchronized int[] getPlayerIds(){
+        int[] playerIds = {players[0],players[1]};
+        return playerIds;
+    }
 
     private void nextTurn() {
         turn = 1 - turn;

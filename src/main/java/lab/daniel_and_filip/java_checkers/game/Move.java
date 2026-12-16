@@ -4,10 +4,10 @@ import java.io.Serializable;
 
 public class Move implements Serializable {
 
-    private int fromRow;
-    private int fromColumn;
-    private int toRow;
-    private int toColumn;
+    final private int fromRow;
+    final private int fromColumn;
+    final private int toRow;
+    final private int toColumn;
 
     /**
      *
@@ -35,11 +35,11 @@ public class Move implements Serializable {
         t = fromCords.toLowerCase();
         a = t.toCharArray();
         fromColumn = a[0] - 'a';
-        fromRow = a[1] - '0' - 1;
+        fromRow = a[1] - '1';
         t = toCords.toLowerCase();
         a = t.toCharArray();
         toColumn = a[0] - 'a';
-        toRow = (a[1] - '0') - 1;
+        toRow = a[1] - '1';
     }
 
     /**

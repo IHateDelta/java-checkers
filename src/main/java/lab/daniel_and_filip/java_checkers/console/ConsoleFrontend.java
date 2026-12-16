@@ -127,13 +127,88 @@ public class ConsoleFrontend implements ClientFrontendInterface {
         }
         System.out.println("Returning to lobby...");
     }
+    
+    private Clr colorHelper(int i,int j,Piece p, int wi){
+        if(i+j%2 == 0){
+            if(0<=i && i<=7 && 0<=j && j<=7){
+                return Clr.FL;
+            }else{
+                return Clr.L2;
+            }
+        }else{
+             if(0<=i && i<=7 && 0<=j && j<=7){
+                if(p==null){
+                    return Clr.FD;
+                }else{
+                    if(p.wTeam()==wi){
+                        return Clr.CW;
+                    }else{
+                        return Clr.CB;
+                    }
+                }
+            }else{
+                return Clr.L1;
+            }
+        }
+        
+    }
 
     private void drawBoard(){
         Board board = data.getBoard();
         Piece[][] pieces = board.getPieces();
         int boardSize = 8;
-        int myId = data.getMyId();
+        int[] wb = data.getWhiteBlack();
         
+        String[] pieceRows = {
+            "  ▄▄  ",
+            " ████ ",
+            "  ▀▀  "
+        };
+        
+        String bs = "";
+        
+        // Top digits
+        for(int j=-1;j<=boardSize;j++){
+            bs += colorHelper(-1,j,null,wb[0]).a();
+            if(j==-1 || j==boardSize)
+                bs += "   ";
+            else
+                bs += "  " + ('1'+j)+"   ";
+        }bs += Clr.R.a() + "\n";
+        
+        // Board center
+        for(int i=-1;i<boardSize;i++){
+            for(int k=0;k<3;k++){
+                for(int j=-1;j<=boardSize;j++){
+                    bs += colorHelper(i,j,pieces[i][j],wb[0]).a();
+                    if(0<=j && j<=boardSize){
+                        if(pieces[i][j]==null){
+                            bs += pieceRows[k];
+                        }else{
+                            bs += "      ";
+                        }
+                    }else{
+                        if(k==2){
+                            bs += " " + ('A'+i) + " ";
+                        }else{
+                            bs += "   ";
+                        }
+                    }
+                }
+                bs += Clr.R.a() + "\n";
+            }
+        }
+        
+        // Bottom digits
+        for(int j=-1;j<=boardSize;j++){
+            bs += colorHelper(8,j,null,wb[0]).a();
+            if(j==-1 || j==boardSize)
+                bs += "   ";
+            else
+                bs += "  " + ('1'+j)+"   ";
+        }bs += Clr.R.a() + "\n";
+        
+        System.out.print(bs);
     }
 
     private void sendMove(boolean repeat){

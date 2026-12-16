@@ -131,4 +131,9 @@ public class ClientData implements ClientDataInterface {
     public int getMyId(){
         return playerId;
     }
+    
+    @Override
+    public int[] getWhiteBlack(){
+        return game.getPlayerIds();
+    }
 }
