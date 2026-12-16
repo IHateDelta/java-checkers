@@ -1,5 +1,6 @@
 package lab.daniel_and_filip.java_checkers.console;
 
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -159,25 +160,36 @@ public class ConsoleFrontend implements ClientFrontendInterface {
             if(line.isEmpty()){
                 continue;
             }
-            handleCommand(line.split("\\s+"));
+            try{
+                if(!handleCommand(line.split("\\s+"))){
+                    return;
+                }
+            }catch(UncheckedIOException e){
+                printLine("Connection lost while sending command: " + e.getCause().getMessage());
+                return;
+            }
         }
     }
 
     private String commandPrompt(){
         ClientDataInterface clientData = data;
         if(clientData.IsGameStarted()){
-            return "Game (move <from> <to> | leave)> ";
+            return "Game (move <from> <to> | leave | quit)> ";
         }
         if(clientData.IsInRoom()){
-            return "Room (start | leave)> ";
+            return "Room (start | leave | quit)> ";
         }
-        return "Lobby (create | join <roomId>)> ";
+        return "Lobby (create | join <roomId> | quit)> ";
     }
 
-    private void handleCommand(String[] command){
+    private boolean handleCommand(String[] command){
         ClientDataInterface clientData = data;
         ClientActions clientActions = actions;
 
+        if(command.length == 1 && command[0].equalsIgnoreCase("quit")){
+            clientActions.disconnect();
+            return false;
+        }
         if(clientData.IsGameStarted()){
             handleGameCommand(command, clientData, clientActions);
         }else if(clientData.IsInRoom()){
@@ -185,6 +197,7 @@ public class ConsoleFrontend implements ClientFrontendInterface {
         }else{
             handleLobbyCommand(command, clientActions);
         }
+        return true;
     }
 
     private void handleLobbyCommand(String[] command, ClientActions clientActions){
@@ -197,7 +210,7 @@ public class ConsoleFrontend implements ClientFrontendInterface {
                 printLine("Room ID must be a number.");
             }
         }else{
-            printLine("Use 'create' or 'join <roomId>'.");
+            printLine("Use 'create', 'join <roomId>', or 'quit'.");
         }
     }
 
@@ -207,7 +220,7 @@ public class ConsoleFrontend implements ClientFrontendInterface {
         }else if(command.length == 1 && command[0].equalsIgnoreCase("leave")){
             clientActions.leaveGame();
         }else{
-            printLine("Use 'start' or 'leave'.");
+            printLine("Use 'start', 'leave', or 'quit'.");
         }
     }
 
@@ -219,7 +232,7 @@ public class ConsoleFrontend implements ClientFrontendInterface {
         }
         if(command.length != 3 || !command[0].equalsIgnoreCase("move")
                 || !isCoordinate(command[1]) || !isCoordinate(command[2])){
-            printLine("Use 'move <from> <to>' (for example: move A3 B4), or 'leave'.");
+            printLine("Use 'move <from> <to>' (for example: move A3 B4), 'leave', or 'quit'.");
             return;
         }
         if(!clientData.isMyTurn()){
@@ -264,6 +277,34 @@ public class ConsoleFrontend implements ClientFrontendInterface {
         }
     }
 
+    private void drawBoard(){
+        Board board = data.getBoard();
+        if(board == null){
+            printLine("Board is not available.");
+            return;
+        }
+        Piece[][] pieces = board.getPieces();
+        int[] wb = data.getWhiteBlack();
+        StringBuilder rendered = new StringBuilder("   A  B  C  D  E  F  G  H\n");
+        for(int row = pieces.length - 1; row >= 0; row--){
+            rendered.append(row + 1).append(' ');
+            for(int column = 0; column < pieces[row].length; column++){
+                Piece piece = pieces[row][column];
+                Clr color = piece == null
+                    ? ((row + column) % 2 == 0 ? Clr.FD : Clr.FL)
+                    : (piece.wTeam() == wb[0] ? Clr.CW : Clr.CB);
+                String marker = piece == null
+                    ? "   "
+                    : (piece.wTeam() == wb[0] ? " W " : " B ");
+                rendered.append(color.a()).append(marker).append(Clr.R.a());
+            }
+            rendered.append(' ').append(row + 1).append('\n');
+        }
+        rendered.append("   A  B  C  D  E  F  G  H");
+        printLine(rendered.toString());
+    }
+
+    /*
     private void drawBoard(){
         Board board = data.getBoard();
         Piece[][] pieces = board.getPieces();
@@ -321,6 +362,7 @@ public class ConsoleFrontend implements ClientFrontendInterface {
 
         System.out.print(bs);
     }
+    */
 
     private void printPrompt(String text){
         synchronized(outputLock){

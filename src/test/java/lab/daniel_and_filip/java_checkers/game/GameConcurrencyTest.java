@@ -4,9 +4,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import lab.daniel_and_filip.java_checkers.communication.Message;
+import lab.daniel_and_filip.java_checkers.communication.MessageData;
+import lab.daniel_and_filip.java_checkers.communication.MessageType;
 import lab.daniel_and_filip.java_checkers.exceptions.GameException;
 import org.junit.jupiter.api.Test;
 
@@ -69,5 +76,22 @@ public class GameConcurrencyTest {
         assertEquals(1, game.getCurrentPlayerId());
         assertFalse(game.makeAMove(1, new Move(5, 1, 4, 0)));
         assertEquals(0, game.getCurrentPlayerId());
+    }
+
+    @Test
+    public void gameStartedMessageCanBeSerialized() throws Exception {
+        Message message = new Message(
+            MessageType.I_GAME_STARTED,
+            new MessageData<>(new Game(0, 1)));
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try(ObjectOutputStream output = new ObjectOutputStream(bytes)){
+            output.writeObject(message);
+        }
+
+        try(ObjectInputStream input = new ObjectInputStream(
+                new ByteArrayInputStream(bytes.toByteArray()))){
+            Message received = (Message)input.readObject();
+            assertEquals(MessageType.I_GAME_STARTED, received.getType());
+        }
     }
 }

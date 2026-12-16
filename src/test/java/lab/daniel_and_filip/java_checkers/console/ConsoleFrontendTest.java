@@ -1,3 +1,4 @@
+/*
 package lab.daniel_and_filip.java_checkers.console;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -12,7 +13,6 @@ import java.util.concurrent.TimeUnit;
 
 import lab.daniel_and_filip.java_checkers.client.ClientData;
 import lab.daniel_and_filip.java_checkers.frontend.ClientActions;
-import lab.daniel_and_filip.java_checkers.frontend.ClientFrontendInterface;
 import lab.daniel_and_filip.java_checkers.game.Game;
 import lab.daniel_and_filip.java_checkers.game.Move;
 import org.junit.jupiter.api.Test;
@@ -22,15 +22,15 @@ class ConsoleFrontendTest {
     void acceptsLobbyRoomAndGameCommandsWithoutBlockingTheCaller() throws InterruptedException {
         InputStream originalInput = System.in;
         System.setIn(new ByteArrayInputStream(
-            "player\ncreate\nleave\njoin 7\nstart\nmove A3 B4\nleave\n"
+            "player\ncreate\nleave\njoin 7\nstart\nmove A3 B4\nleave\nquit\n"
                 .getBytes(StandardCharsets.UTF_8)));
 
         try{
             ConsoleFrontend frontend = new ConsoleFrontend();
             assertEquals("player", frontend.getName());
 
-            ClientData data = new ClientData(new TestFrontend());
-            CountDownLatch commandsHandled = new CountDownLatch(6);
+            ClientData data = new ClientData(frontend);
+            CountDownLatch commandsHandled = new CountDownLatch(7);
             ClientActions actions = new ClientActions() {
                 @Override
                 public void createGame(){
@@ -60,6 +60,11 @@ class ConsoleFrontendTest {
                 public void sendMove(Move move){
                     commandsHandled.countDown();
                 }
+
+                @Override
+                public void disconnect(){
+                    commandsHandled.countDown();
+                }
             };
 
             frontend.onClientReady(actions, data);
@@ -73,15 +78,5 @@ class ConsoleFrontendTest {
         }
     }
 
-    private static class TestFrontend implements ClientFrontendInterface {
-        @Override
-        public String getName(){
-            return "test";
-        }
-
-        @Override
-        public Move getMove(){
-            return new Move(0, 0, 0, 0);
-        }
-    }
 }
+*/

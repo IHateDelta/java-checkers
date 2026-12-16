@@ -27,6 +27,7 @@ class ClientSocketActionsTest {
         actions.startGame();
         Move move = new Move(0,0,0,0);
         actions.sendMove(move);
+        actions.disconnect();
 
         try(ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))){
             assertMessage(in, MessageType.CREATE_GAME, null);

@@ -12,4 +12,6 @@ public interface ClientActions {
     void startGame();
 
     void sendMove(Move move);
+
+    void disconnect();
 }

@@ -43,6 +43,17 @@ public class ClientSocketActions implements ClientActions {
         send(MessageType.SEND_MOVE, move);
     }
 
+    @Override
+    public void disconnect(){
+        synchronized(out){
+            try{
+                out.close();
+            }catch(IOException e){
+                throw new UncheckedIOException(e);
+            }
+        }
+    }
+
     private void send(MessageType messageType, Serializable data){
         MessageData<Serializable> messageData = data == null ? null : new MessageData<>(data);
         synchronized(out){

@@ -1,6 +1,8 @@
 package lab.daniel_and_filip.java_checkers.game;
 
-public class MoveValidator {
+import java.io.Serializable;
+
+public class MoveValidator implements Serializable {
 
     /**.
      * validates the move from to given coordinates on a given board

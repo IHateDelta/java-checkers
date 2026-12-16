@@ -1,6 +1,8 @@
 package lab.daniel_and_filip.java_checkers.game;
 
-public class Piece {
+import java.io.Serializable;
+
+public class Piece implements Serializable {
     /** */
     private int team;
     /**
