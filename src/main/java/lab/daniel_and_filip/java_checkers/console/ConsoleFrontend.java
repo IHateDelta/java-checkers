@@ -253,30 +253,31 @@ public class ConsoleFrontend implements ClientFrontendInterface {
             : "Waiting for the other player.");
     }
 
-    private Clr colorHelper(int i,int j,Piece p, int wi){
-        if(i+j%2 == 0){
-            if(0<=i && i<=7 && 0<=j && j<=7){
+    private Clr colorHelper(int i, int j, Piece[][] pieces, int wi) {
+        if ((i + j) % 2 != 0) {
+            if (0 <= i && i <= 7 && 0 <= j && j <= 7) {
                 return Clr.FL;
-            }else{
+            } else {
                 return Clr.L2;
             }
-        }else{
-             if(0<=i && i<=7 && 0<=j && j<=7){
-                if(p==null){
+        } else {
+            if (0 <= i && i <= 7 && 0 <= j && j <= 7) {
+                if (pieces == null || pieces[i][j] == null) {
                     return Clr.FD;
-                }else{
-                    if(p.wTeam()==wi){
+                } else {
+                    if (pieces[i][j].wTeam() == wi) {
                         return Clr.CW;
-                    }else{
+                    } else {
                         return Clr.CB;
                     }
                 }
-            }else{
+            } else {
                 return Clr.L1;
             }
         }
     }
-
+    
+    /*
     private void drawBoard(){
         Board board = data.getBoard();
         if(board == null){
@@ -303,9 +304,10 @@ public class ConsoleFrontend implements ClientFrontendInterface {
         rendered.append("   A  B  C  D  E  F  G  H");
         printLine(rendered.toString());
     }
+    */
 
-    /*
-    private void drawBoard(){
+    
+    private void drawBoard() {
         Board board = data.getBoard();
         Piece[][] pieces = board.getPieces();
         int boardSize = 8;
@@ -320,29 +322,31 @@ public class ConsoleFrontend implements ClientFrontendInterface {
         String bs = "";
 
         // Top digits
-        for(int j=-1;j<=boardSize;j++){
-            bs += colorHelper(-1,j,null,wb[0]).a();
-            if(j==-1 || j==boardSize)
+        for (int j = -1; j <= boardSize; j++) {
+            bs += colorHelper(-1, j, null, wb[0]).a();
+            if (j == -1 || j == boardSize) {
                 bs += "   ";
-            else
-                bs += "  " + ('1'+j)+"   ";
-        }bs += Clr.R.a() + "\n";
+            } else {
+                bs += "  " + (char) ('A' + j) + "   ";
+            }
+        }
+        bs += Clr.R.a() + "\n";
 
         // Board center
-        for(int i=-1;i<boardSize;i++){
-            for(int k=0;k<3;k++){
-                for(int j=-1;j<=boardSize;j++){
-                    bs += colorHelper(i,j,pieces[i][j],wb[0]).a();
-                    if(0<=j && j<=boardSize){
-                        if(pieces[i][j]==null){
+        for (int i = 0; i < boardSize; i++) {
+            for (int k = 0; k < 3; k++) {
+                for (int j = -1; j <= boardSize; j++) {
+                    bs += colorHelper(i, j, pieces, wb[0]).a();
+                    if (0 <= j && j < boardSize) {
+                        if (pieces != null && pieces[i][j] != null) {
                             bs += pieceRows[k];
-                        }else{
+                        } else {
                             bs += "      ";
                         }
-                    }else{
-                        if(k==2){
-                            bs += " " + ('A'+i) + " ";
-                        }else{
+                    } else {
+                        if (k == 1) {
+                            bs += " " + (char) ('1' + i) + " ";
+                        } else {
                             bs += "   ";
                         }
                     }
@@ -352,22 +356,23 @@ public class ConsoleFrontend implements ClientFrontendInterface {
         }
 
         // Bottom digits
-        for(int j=-1;j<=boardSize;j++){
-            bs += colorHelper(8,j,null,wb[0]).a();
-            if(j==-1 || j==boardSize)
+        for (int j = -1; j <= boardSize; j++) {
+            bs += colorHelper(8, j, null, wb[0]).a();
+            if (j == -1 || j == boardSize) {
                 bs += "   ";
-            else
-                bs += "  " + ('1'+j)+"   ";
-        }bs += Clr.R.a() + "\n";
+            } else {
+                bs += "  " + (char) ('A' + j) + "   ";
+            }
+        }
+        bs += Clr.R.a() + "\n";
 
-        System.out.print(bs);
+        printLine(bs);
     }
-    */
+    
 
     private void printPrompt(String text){
         synchronized(outputLock){
-            System.out.print(text);
-            System.out.flush();
+            System.out.println(Clr.PR.a() + text + Clr.R.a());
         }
     }
 
