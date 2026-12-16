@@ -58,7 +58,7 @@ public class Game implements Serializable {
      *
      * @param playerId
      * @param move
-     * @return was moving succesful
+     * @return is game over
      */
     public synchronized Boolean makeAMove(final int playerId, final Move move)
             throws GameException {
