@@ -284,17 +284,25 @@ public class ConsoleFrontend implements ClientFrontendInterface {
         int boardSize = 8;
         int[] wb = data.getWhiteBlack();
 
+        boolean playerWhite = (wb[0] == data.getMyId());
+
         String[] pieceRows = {
             "  ▄▄  ",
             " ████ ",
             "  ▀▀  "
         };
 
-        String bs = "";
+        String bs = "\n";
+
+        bs += Clr.HD.a();
+        bs += " ".repeat(14) +"OPPONENT SIDE - " + (playerWhite ? "BLACK" : "WHITE") + " BASE" + " ".repeat(14);
+        bs += Clr.R.a() + "\n";
 
         // Top digits
-        for (int j = -1; j <= boardSize; j++) {
-            bs += colorHelper(-1, j, null, wb[0]).a();
+        for (int y = -1; y <= boardSize; y++) {
+            int j = playerWhite ? boardSize - 1 - y : y;
+
+            bs += colorHelper(playerWhite ? boardSize : -1, j, null, wb[0]).a();
             if (j == -1 || j == boardSize) {
                 bs += "   ";
             } else {
@@ -304,9 +312,12 @@ public class ConsoleFrontend implements ClientFrontendInterface {
         bs += Clr.R.a() + "\n";
 
         // Board center
-        for (int i = 0; i < boardSize; i++) {
+        for (int x = 0; x < boardSize; x++) {
             for (int k = 0; k < 3; k++) {
-                for (int j = -1; j <= boardSize; j++) {
+                for (int y = -1; y <= boardSize; y++) {
+                    int i = playerWhite ? boardSize - 1 - x : x;
+                    int j = playerWhite ? boardSize - 1 - y : y;
+
                     bs += colorHelper(i, j, pieces, wb[0]).a();
                     if (0 <= j && j < boardSize) {
                         if (pieces != null && pieces[i][j] != null) {
@@ -327,14 +338,20 @@ public class ConsoleFrontend implements ClientFrontendInterface {
         }
 
         // Bottom digits
-        for (int j = -1; j <= boardSize; j++) {
-            bs += colorHelper(8, j, null, wb[0]).a();
+        for (int y = -1; y <= boardSize; y++) {
+            int j = playerWhite ? boardSize - 1 - y : y;
+
+            bs += colorHelper(playerWhite ? -1 : boardSize, j, null, wb[0]).a();
             if (j == -1 || j == boardSize) {
                 bs += "   ";
             } else {
                 bs += "  " + (char) ('A' + j) + "   ";
             }
         }
+        bs += Clr.R.a() + "\n";
+
+        bs += Clr.HD.a();
+        bs += " ".repeat(16) +"YOUR SIDE - " + (playerWhite ? "WHITE" : "BLACK") + " BASE" + " ".repeat(16);
         bs += Clr.R.a() + "\n";
 
         printLine(bs);
