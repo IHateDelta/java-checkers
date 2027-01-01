@@ -6,6 +6,7 @@ import org.javatuples.Pair;
 import javafx.stage.Stage;
 import javafx.application.Platform;
 import javafx.scene.Scene;
+
 import lab.daniel_and_filip.java_checkers.console.Clr;
 import lab.daniel_and_filip.java_checkers.frontend.ClientActions;
 import lab.daniel_and_filip.java_checkers.frontend.ClientDataInterface;
@@ -27,6 +28,7 @@ public class GUIFrontend implements ClientFrontendInterface {
     private Scene currentScene;
     private final NamePane namePane = new NamePane();
     private final LobbyPane lobbyPane = new LobbyPane();
+    private final RoomPane roomPane = new RoomPane();
     
     public GUIFrontend(Stage _stage){
         actions = null;
@@ -72,32 +74,41 @@ public class GUIFrontend implements ClientFrontendInterface {
             return;
         }
 
-        lobbyPane.updateRooms(rooms);
+        Platform.runLater(() -> lobbyPane.updateRooms(rooms));
         
         printCommand();
     }
 
     @Override
     public void onRoomCreated(Room.RoomHeader room){
-        
+        System.out.println("Created room with ID " + room.id());
+        Platform.runLater(() -> {
+            currentScene = new Scene(roomPane,800,800);
+            stage.setScene(currentScene);
+            roomPane.setActions(actions);
+            roomPane.updateRoom(room, true);
+        });
     }
 
     @Override
     public void onRoomJoined(Room.RoomHeader room){
-        printLine("Joined room " + room.id() + ". Waiting for the game to start...");
-        printCommand();
+        System.out.println("Joined room with ID " + room.id());
+        Platform.runLater(() -> {
+            currentScene = new Scene(roomPane,800,800);
+            stage.setScene(currentScene);
+            roomPane.setActions(actions);
+            roomPane.updateRoom(room, false);
+        });
     }
 
     @Override
     public void onPlayerJoined(Room.RoomHeader room){
-        printLine("A player joined room " + room.id() + ". The game is ready to start.");
-        printCommand();
+        Platform.runLater(() -> roomPane.updateRoom(room, true));
     }
 
     @Override
     public void onPlayerLeft(Room.RoomHeader room){
-        printLine("A player left room " + room.id() + ". If you weren't host you become one. Waiting for another player to join...");
-        printCommand();
+        Platform.runLater(() -> roomPane.updateRoom(room, true));
     }
 
     @Override
