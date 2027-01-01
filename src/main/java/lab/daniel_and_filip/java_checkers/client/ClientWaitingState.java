@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import lab.daniel_and_filip.java_checkers.communication.MessageType;
 import lab.daniel_and_filip.java_checkers.lobby.GameResult;
 import  lab.daniel_and_filip.java_checkers.game.Game;
-import lab.daniel_and_filip.java_checkers.lobby.Player;
 import lab.daniel_and_filip.java_checkers.lobby.Room;
 import lab.daniel_and_filip.java_checkers.state.State;
 
@@ -16,13 +15,13 @@ public class ClientWaitingState extends State {
         socketHandlers.put(MessageType.I_UPDATE_LOBBY,
             new ClientInformHandler<ArrayList<Room.RoomHeader>>(clientData, MessageType.I_UPDATE_LOBBY, clientData::updateLobby));
         socketHandlers.put(MessageType.I_CREATE_GAME,
-            new ClientInformHandler<Integer>(clientData, MessageType.I_CREATE_GAME, clientData::gameCreated));
+            new ClientInformHandler<Room.RoomHeader>(clientData, MessageType.I_CREATE_GAME, clientData::gameCreated));
         socketHandlers.put(MessageType.I_JOIN_GAME,
-            new ClientInformHandler<Integer>(clientData, MessageType.I_JOIN_GAME, clientData::gameJoined));
+            new ClientInformHandler<Room.RoomHeader>(clientData, MessageType.I_JOIN_GAME, clientData::gameJoined));
         socketHandlers.put(MessageType.I_PLAYER_JOINED,
-            new ClientInformHandler<Player.PlayerHeader>(clientData, MessageType.I_PLAYER_JOINED, clientData::playerJoined));
+            new ClientInformHandler<Room.RoomHeader>(clientData, MessageType.I_PLAYER_JOINED, clientData::playerJoined));
         socketHandlers.put(MessageType.I_PLAYER_LEFT,
-            new ClientInformHandler<Player.PlayerHeader>(clientData, MessageType.I_PLAYER_LEFT, clientData::playerLeft));
+            new ClientInformHandler<Room.RoomHeader>(clientData, MessageType.I_PLAYER_LEFT, clientData::playerLeft));
         socketHandlers.put(MessageType.I_GAME_STARTED,
             new ClientInformHandler<Game>(clientData, MessageType.I_GAME_STARTED, clientData::gameStarted));
         socketHandlers.put(MessageType.I_UPDATE_GAME,

@@ -78,25 +78,25 @@ public class GUIFrontend implements ClientFrontendInterface {
     }
 
     @Override
-    public void onGameCreated(int gameId){
+    public void onRoomCreated(Room.RoomHeader room){
         
     }
 
     @Override
-    public void onGameJoined(int gameId){
-        printLine("Joined room " + gameId + ". Waiting for the game to start...");
+    public void onRoomJoined(Room.RoomHeader room){
+        printLine("Joined room " + room.id() + ". Waiting for the game to start...");
         printCommand();
     }
 
     @Override
-    public void onPlayerJoined(Player.PlayerHeader player){
-        printLine(player.Name() + " joined the room. The game is ready to start.");
+    public void onPlayerJoined(Room.RoomHeader room){
+        printLine("A player joined room " + room.id() + ". The game is ready to start.");
         printCommand();
     }
 
     @Override
-    public void onPlayerLeft(Player.PlayerHeader player){
-        printLine(player.Name() + " left the room.\n If you weren't host you become one. \n Waiting for another player to join...");
+    public void onPlayerLeft(Room.RoomHeader room){
+        printLine("A player left room " + room.id() + ". If you weren't host you become one. Waiting for another player to join...");
         printCommand();
     }
 

@@ -16,7 +16,6 @@ import lab.daniel_and_filip.java_checkers.communication.MessageType;
 import lab.daniel_and_filip.java_checkers.frontend.ClientDataInterface;
 import lab.daniel_and_filip.java_checkers.frontend.ClientFrontendInterface;
 import  lab.daniel_and_filip.java_checkers.game.Game;
-import  lab.daniel_and_filip.java_checkers.game.Move;
 import lab.daniel_and_filip.java_checkers.lobby.Room;
 
 class ClientWaitingStateTest {
@@ -28,7 +27,9 @@ class ClientWaitingStateTest {
         assertEquals(false, frontendData.IsInRoom());
         assertEquals(false, frontendData.IsGameStarted());
 
-        clientData.gameCreated(3);
+        Room.RoomHeader createdRoom = new Room.RoomHeader(3, new ArrayList<>(), false);
+        clientData.gameCreated(createdRoom);
+        assertSame(createdRoom, clientData.currentRoom);
         assertEquals(true, frontendData.IsInRoom());
         assertEquals(false, frontendData.IsGameStarted());
 
@@ -44,7 +45,9 @@ class ClientWaitingStateTest {
         assertEquals(false, frontendData.IsInRoom());
         assertEquals(false, frontendData.IsGameStarted());
 
-        clientData.gameJoined(4);
+        Room.RoomHeader joinedRoom = new Room.RoomHeader(4, new ArrayList<>(), false);
+        clientData.gameJoined(joinedRoom);
+        assertSame(joinedRoom, clientData.currentRoom);
         assertEquals(true, frontendData.IsInRoom());
         assertEquals(false, frontendData.IsGameStarted());
 
@@ -79,6 +82,18 @@ class ClientWaitingStateTest {
             .handle(new Message(MessageType.I_UPDATE_LOBBY, new MessageData<>(rooms)), null, state);
         assertSame(rooms, clientData.rooms);
         assertSame(rooms, frontend.rooms);
+
+        Room.RoomHeader room = rooms.get(0);
+        for(MessageType messageType : new MessageType[]{
+                MessageType.I_CREATE_GAME,
+                MessageType.I_JOIN_GAME,
+                MessageType.I_PLAYER_JOINED,
+                MessageType.I_PLAYER_LEFT
+        }){
+            state.getHandler(messageType)
+                .handle(new Message(messageType, new MessageData<>(room)), null, state);
+            assertSame(room, clientData.currentRoom);
+        }
 
         Game game = new Game();
         state.getHandler(MessageType.I_GAME_STARTED)

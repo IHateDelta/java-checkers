@@ -109,6 +109,10 @@ public class Lobby {
         room.join(joiner);
         return room.getHeader();
     }
+
+    public synchronized Room.RoomHeader getRoomHeader(int roomId) throws LobbyException{
+        return getRoomById(roomId).getHeader();
+    }
     
     public synchronized boolean leaveRoom(int leaverId, int roomId) throws LobbyException{
         Player leaver = getPlayerById(leaverId);

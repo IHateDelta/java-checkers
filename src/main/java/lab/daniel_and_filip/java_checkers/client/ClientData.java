@@ -6,7 +6,6 @@ import lab.daniel_and_filip.java_checkers.frontend.ClientDataInterface;
 import lab.daniel_and_filip.java_checkers.frontend.ClientFrontendInterface;
 import lab.daniel_and_filip.java_checkers.lobby.GameResult;
 import lab.daniel_and_filip.java_checkers.game.Game;
-import lab.daniel_and_filip.java_checkers.lobby.Player;
 import lab.daniel_and_filip.java_checkers.lobby.Room;
 import lab.daniel_and_filip.java_checkers.game.Board;
 
@@ -16,10 +15,10 @@ import lab.daniel_and_filip.java_checkers.game.Board;
  */
 public class ClientData implements ClientDataInterface {
     public int playerId;
-    public int gameId;
     public Game game;
     public GameResult gameResult;
     public ArrayList<Room.RoomHeader> rooms;
+    public Room.RoomHeader currentRoom;
 
     private boolean inRoom;
     private boolean gameStarted;
@@ -40,26 +39,28 @@ public class ClientData implements ClientDataInterface {
         frontend.onLobbyUpdated(rooms);
     }
 
-    public void gameCreated(Integer gameId){
-        this.gameId = gameId;
+    public void gameCreated(Room.RoomHeader room){
+        currentRoom = room;
         inRoom = true;
         gameStarted = false;
-        frontend.onGameCreated(gameId);
+        frontend.onRoomCreated(room);
     }
 
-    public void gameJoined(Integer gameId){
-        this.gameId = gameId;
+    public void gameJoined(Room.RoomHeader room){
+        currentRoom = room;
         inRoom = true;
         gameStarted = false;
-        frontend.onGameJoined(gameId);
+        frontend.onRoomJoined(room);
     }
 
-    public void playerJoined(Player.PlayerHeader player){
-        frontend.onPlayerJoined(player);
+    public void playerJoined(Room.RoomHeader room){
+        currentRoom = room;
+        frontend.onPlayerJoined(room);
     }
 
-    public void playerLeft(Player.PlayerHeader player){
-        frontend.onPlayerLeft(player);
+    public void playerLeft(Room.RoomHeader room){
+        currentRoom = room;
+        frontend.onPlayerLeft(room);
     }
 
     public void gameStarted(Game game){
@@ -76,6 +77,7 @@ public class ClientData implements ClientDataInterface {
 
     public void gameFinished(GameResult gameResult){
         this.gameResult = gameResult;
+        currentRoom = null;
         inRoom = false;
         gameStarted = false;
         frontend.onGameFinished(gameResult);
@@ -87,6 +89,7 @@ public class ClientData implements ClientDataInterface {
 
     public void gameLeft(Boolean accepted){
         if(accepted){
+            currentRoom = null;
             inRoom = false;
             gameStarted = false;
         }

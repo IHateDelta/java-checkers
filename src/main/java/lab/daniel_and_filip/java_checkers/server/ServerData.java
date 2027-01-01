@@ -48,7 +48,7 @@ public class ServerData {
             Room.RoomHeader room = lobby.createRoom(client.getPlayerId());
             client.setRoomId(room.id());
             client.setState(new ServerWaitingInGameState(this, client));
-            send(client, MessageType.I_CREATE_GAME, room.id());
+            send(client, MessageType.I_CREATE_GAME, room);
             updateLobby();
             return room;
         }catch(LobbyException e){
@@ -59,13 +59,12 @@ public class ServerData {
     public synchronized boolean joinRoom(ServerClientData client, int roomId){
         List<ServerClientData> previousPlayers = clientsInRoom(roomId);
         try{
-            lobby.joinRoom(client.getPlayerId(), roomId);
+            Room.RoomHeader room = lobby.joinRoom(client.getPlayerId(), roomId);
             client.setRoomId(roomId);
             client.setState(new ServerWaitingInGameState(this, client));
-            send(client, MessageType.I_JOIN_GAME, roomId);
-            Player.PlayerHeader joinedPlayer = lobby.getPlayerHeader(client.getPlayerId());
+            send(client, MessageType.I_JOIN_GAME, room);
             for(ServerClientData previousPlayer : previousPlayers){
-                send(previousPlayer, MessageType.I_PLAYER_JOINED, joinedPlayer);
+                send(previousPlayer, MessageType.I_PLAYER_JOINED, room);
             }
             updateLobby();
             return true;
@@ -97,11 +96,11 @@ public class ServerData {
         }
 
         List<ServerClientData> roomClients = clientsInRoom(roomId);
-        Player.PlayerHeader leavingPlayer;
+        Room.RoomHeader room;
         boolean started;
         try{
-            leavingPlayer = lobby.getPlayerHeader(client.getPlayerId());
             started = lobby.isRoomStarted(roomId);
+            room = lobby.getRoomHeader(roomId);
             if(started){
                 lobby.closeRoom(roomId);
                 for(ServerClientData roomClient : roomClients){
@@ -109,7 +108,10 @@ public class ServerData {
                     roomClient.setState(new ServerLobbyState(this, roomClient));
                 }
             }else{
-                lobby.leaveRoom(client.getPlayerId(), roomId);
+                boolean removed = lobby.leaveRoom(client.getPlayerId(), roomId);
+                if(!removed){
+                    room = lobby.getRoomHeader(roomId);
+                }
                 client.setRoomId(-1);
                 client.setState(new ServerLobbyState(this, client));
             }
@@ -119,7 +121,7 @@ public class ServerData {
 
         for(ServerClientData roomClient : roomClients){
             if(roomClient != client){
-                send(roomClient, MessageType.I_PLAYER_LEFT, leavingPlayer);
+                send(roomClient, MessageType.I_PLAYER_LEFT, room);
             }
         }
         updateLobby();

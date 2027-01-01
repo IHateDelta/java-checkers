@@ -3,9 +3,7 @@ package lab.daniel_and_filip.java_checkers.frontend;
 import java.util.ArrayList;
 
 import lab.daniel_and_filip.java_checkers.lobby.GameResult;
-import  lab.daniel_and_filip.java_checkers.game.Game;
-import  lab.daniel_and_filip.java_checkers.game.Move;
-import lab.daniel_and_filip.java_checkers.lobby.Player;
+import lab.daniel_and_filip.java_checkers.game.Game;
 import lab.daniel_and_filip.java_checkers.lobby.Room;
 
 public interface ClientFrontendInterface {
@@ -21,13 +19,13 @@ public interface ClientFrontendInterface {
 
     default void onLobbyUpdated(ArrayList<Room.RoomHeader> rooms){}
 
-    default void onGameCreated(int gameId){}
+    default void onRoomCreated(Room.RoomHeader room){}
 
-    default void onGameJoined(int gameId){}
+    default void onRoomJoined(Room.RoomHeader room){}
 
-    default void onPlayerJoined(Player.PlayerHeader player){}
+    default void onPlayerJoined(Room.RoomHeader room){}
 
-    default void onPlayerLeft(Player.PlayerHeader player){}
+    default void onPlayerLeft(Room.RoomHeader room){}
 
     default void onGameStarted(Game game){}
 

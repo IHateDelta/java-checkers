@@ -78,26 +78,26 @@ public class ConsoleFrontend implements ClientFrontendInterface {
     }
 
     @Override
-    public void onGameCreated(int gameId){
-        printLine("Created room " + gameId + ". Waiting for another player to join...");
+    public void onRoomCreated(Room.RoomHeader room){
+        printLine("Created room " + room.id() + ". Waiting for another player to join...");
         printCommand();
     }
 
     @Override
-    public void onGameJoined(int gameId){
-        printLine("Joined room " + gameId + ". Waiting for the game to start...");
+    public void onRoomJoined(Room.RoomHeader room){
+        printLine("Joined room " + room.id() + ". Waiting for the game to start...");
         printCommand();
     }
 
     @Override
-    public void onPlayerJoined(Player.PlayerHeader player){
-        printLine(player.Name() + " joined the room. The game is ready to start.");
+    public void onPlayerJoined(Room.RoomHeader room){
+        printLine("A player " + room.playerHeaders().get(1).Name() + " joined room " + room.id() + ". The game is ready to start.");
         printCommand();
     }
 
     @Override
-    public void onPlayerLeft(Player.PlayerHeader player){
-        printLine(player.Name() + " left the room.\n If you weren't host you become one. \n Waiting for another player to join...");
+    public void onPlayerLeft(Room.RoomHeader room){
+        printLine("A player left room " + room.id() + ". If you weren't host you become one. Waiting for another player to join...");
         printCommand();
     }
 

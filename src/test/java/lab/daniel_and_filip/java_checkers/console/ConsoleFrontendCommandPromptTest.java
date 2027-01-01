@@ -12,7 +12,10 @@ import lab.daniel_and_filip.java_checkers.client.ClientData;
 import lab.daniel_and_filip.java_checkers.frontend.ClientActions;
 import lab.daniel_and_filip.java_checkers.game.Game;
 import lab.daniel_and_filip.java_checkers.game.Move;
+import lab.daniel_and_filip.java_checkers.lobby.Room;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
 
 class ConsoleFrontendCommandPromptTest {
     @Test
@@ -29,7 +32,7 @@ class ConsoleFrontendCommandPromptTest {
             frontend.onClientReady(new NoOpClientActions(), data);
 
             data.connected(7);
-            data.gameCreated(0);
+            data.gameCreated(new Room.RoomHeader(0, new ArrayList<>(), false));
             data.gameStarted(new Game(7, 8));
             data.updateGame(new Game(8, 7));
 
