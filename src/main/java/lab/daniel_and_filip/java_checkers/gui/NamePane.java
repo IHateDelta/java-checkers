@@ -12,9 +12,9 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 
 public class NamePane extends VBox {
-    private final Label promptLabel;
-    private final TextField nameField;
-    private final Button submitButton;
+    private final Label promptLabel = new Label("Enter your name:");
+    private final TextField nameField = new TextField();
+    private final Button submitButton = new Button("Submit");
 
     private CompletableFuture<String> pendingNameFuture;
 
@@ -25,10 +25,8 @@ public class NamePane extends VBox {
         setPadding(new Insets(32));
         setStyle("-fx-background-color: #0074e9; -fx-font-size: 40px;");
 
-        promptLabel = new Label("Enter your name:");
-        nameField = new TextField();
         nameField.setStyle("-fx-background-color: white");
-        submitButton = new Button("Submit");
+        
         submitButton.setStyle("-fx-background-color: white");
 
         submitButton.setOnAction(e -> completeName());

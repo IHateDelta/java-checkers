@@ -29,17 +29,21 @@ public class GUIFrontend implements ClientFrontendInterface {
     private final Stage stage;
     private Scene currentScene;
     private final NamePane namePane = new NamePane();
+    private final LobbyPane lobbyPane = new LobbyPane();
     
     public GUIFrontend(Stage _stage){
         actions = null;
         data = null;
         stage = _stage;
-        currentScene = new Scene(namePane,800,800);
-        stage.setScene(currentScene);
-        stage.setTitle("Java Checkers");
-        stage.setMinHeight(800);
-        stage.setMinWidth(800);
-        stage.show();
+        Platform.runLater(() -> {
+            stage.setTitle("Java Checkers");
+            stage.setMinHeight(800);
+            stage.setMinWidth(800);
+            stage.show();
+
+            currentScene = new Scene(namePane,800,800);
+            stage.setScene(currentScene);
+        });
     }
 
     @Override
@@ -51,18 +55,17 @@ public class GUIFrontend implements ClientFrontendInterface {
     public void onClientReady(ClientActions clientActions, ClientDataInterface clientData){
         actions = clientActions;
         data = clientData;
-
-        Thread inputThread = new Thread(this::readCommands, "checkers-console-input");
-        inputThread.setDaemon(true);
-        inputThread.start();
     }
 
     @Override
     public void onConnected(int playerId){
-        printLine("Connected successfully!");
-        printLine("Player ID: " + playerId);
-        printLine("Welcome to the lobby.");
-        printCommand();
+        System.out.println("Connected to server as player " + playerId);
+        Platform.runLater(() -> {
+            currentScene = new Scene(lobbyPane,800,800);
+            stage.setScene(currentScene);
+            lobbyPane.setActions(actions);
+        });
+        
     }
 
     @Override
