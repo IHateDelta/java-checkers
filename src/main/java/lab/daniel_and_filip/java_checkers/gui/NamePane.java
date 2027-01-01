@@ -23,11 +23,13 @@ public class NamePane extends VBox {
         setAlignment(Pos.CENTER);
         setFillWidth(true);
         setPadding(new Insets(32));
-        setStyle("-fx-background-color: #0074e9; -fx-font-size: 40px;");
+        setStyle("-fx-background-color: #0074e9;  -fx-text-fill: white; -fx-font-size: 40px;");
 
-        nameField.setStyle("-fx-background-color: white");
-        
-        submitButton.setStyle("-fx-background-color: white");
+        promptLabel.setStyle("-fx-text-fill: white; -fx-font-size: 40px; -fx-font-weight: bold;");
+
+        nameField.setStyle("-fx-background-color: white;  -fx-text-fill: #0074e9;");
+
+        submitButton.setStyle("-fx-background-color: white;  -fx-text-fill: #0074e9;");
 
         submitButton.setOnAction(e -> completeName());
         nameField.setOnAction(e -> completeName());

@@ -1,14 +1,11 @@
 package lab.daniel_and_filip.java_checkers.gui;
 
-import java.io.UncheckedIOException;
 import java.util.ArrayList;
-import java.util.Scanner;
 import org.javatuples.Pair;
 
 import javafx.stage.Stage;
 import javafx.application.Platform;
 import javafx.scene.Scene;
-import javafx.scene.layout.Pane;
 import lab.daniel_and_filip.java_checkers.console.Clr;
 import lab.daniel_and_filip.java_checkers.frontend.ClientActions;
 import lab.daniel_and_filip.java_checkers.frontend.ClientDataInterface;
@@ -75,32 +72,14 @@ public class GUIFrontend implements ClientFrontendInterface {
             return;
         }
 
-        StringBuilder update = new StringBuilder("Available rooms:");
-        boolean foundRoom = false;
-        for(Room.RoomHeader room : rooms){
-            if(room.started() || room.playerHeaders().size() >= 2){
-                continue;
-            }
-            foundRoom = true;
-            update.append(System.lineSeparator())
-                .append("Room ID: ").append(room.id());
-            if(!room.playerHeaders().isEmpty()){
-                Player.PlayerHeader host = room.playerHeaders().get(0);
-                update.append("\tHost ID: ").append(host.id())
-                    .append("\tHost name: ").append(host.Name());
-            }
-        }
-        if(!foundRoom){
-            update.append(System.lineSeparator()).append("No rooms available.");
-        }
-        printLine(update.toString());
+        lobbyPane.updateRooms(rooms);
+        
         printCommand();
     }
 
     @Override
     public void onGameCreated(int gameId){
-        printLine("Created room " + gameId + ". Waiting for another player to join...");
-        printCommand();
+        
     }
 
     @Override
