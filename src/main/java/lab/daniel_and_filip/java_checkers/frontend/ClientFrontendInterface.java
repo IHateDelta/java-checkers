@@ -11,8 +11,6 @@ import lab.daniel_and_filip.java_checkers.lobby.Room;
 public interface ClientFrontendInterface {
     String getName();
 
-    Move getMove();
-
     default void onClientReady(ClientActions actions){}
 
     default void onClientReady(ClientActions actions, ClientDataInterface clientData){

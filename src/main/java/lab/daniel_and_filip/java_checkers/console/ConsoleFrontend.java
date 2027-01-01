@@ -23,21 +23,11 @@ public class ConsoleFrontend implements ClientFrontendInterface {
     private final Object outputLock = new Object();
     private volatile ClientActions actions;
     private volatile ClientDataInterface data;
-    private String currentActionPrompt;
 
     @Override
     public String getName(){
         printPrompt("Insert your name:");
         return scanner.nextLine().trim();
-    }
-
-    @Override
-    public Move getMove(){
-        printPrompt("Move from:");
-        String moveFrom = scanner.nextLine().trim();
-        printPrompt("Move to:");
-        String moveTo = scanner.nextLine().trim();
-        return new Move(moveFrom, moveTo);
     }
 
     @Override

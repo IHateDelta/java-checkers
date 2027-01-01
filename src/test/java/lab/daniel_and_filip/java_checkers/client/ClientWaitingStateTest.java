@@ -98,11 +98,6 @@ class ClientWaitingStateTest {
         }
 
         @Override
-        public Move getMove(){
-            return new Move(0,0,0,0);
-        }
-
-        @Override
         public void onConnected(int playerId){
             connectedPlayerId = playerId;
         }
